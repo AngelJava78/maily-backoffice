@@ -180,6 +180,30 @@ describe('SubscriptionCreatePage', { timeout: 30_000 }, () => {
       },
     );
 
+    it('refuses a monthly price of 0 next to it and sends nothing (028, US1-1)', async () => {
+      const catalog = start();
+      const { user } = renderCreate();
+      await fillIn(user, { price: '0' });
+
+      await user.click(save());
+
+      expect(price()).toHaveAccessibleDescription(text.validation.priceInvalid);
+      expect(price()).toHaveFocus();
+      expect(catalog.requestsTo('POST', PATH)).toHaveLength(0);
+    });
+
+    it('refuses an annual price of 0.00 next to it and sends nothing (028, US1-2)', async () => {
+      const catalog = start();
+      const { user } = renderCreate();
+      await fillIn(user, { annualPrice: '0.00' });
+
+      await user.click(save());
+
+      expect(annualPrice()).toHaveAccessibleDescription(text.validation.annualPriceInvalid);
+      expect(price()).not.toHaveAttribute('aria-invalid', 'true');
+      expect(catalog.requestsTo('POST', PATH)).toHaveLength(0);
+    });
+
     it.each(['0', '101', ''])(
       'refuses a clinics limit of %j for an Empresarial subscription and sends nothing',
       async (typed) => {
@@ -239,6 +263,20 @@ describe('SubscriptionCreatePage', { timeout: 30_000 }, () => {
         new_patients_per_year_limit: 8000,
       });
       expect(catalog.state.find(8)).toMatchObject({ statusId: 1, clinicsCount: 0 });
+    });
+
+    it('creates it with 0.01 in both prices, the lowest price there is (028, US1-3)', async () => {
+      const catalog = start();
+      const { user } = renderCreate();
+      await fillIn(user, { price: '0.01', annualPrice: '0.01' });
+
+      await user.click(save());
+
+      expect(await screen.findByText(/^Detalle 8:/)).toBeInTheDocument();
+      expect(catalog.requestsTo('POST', PATH)[0]?.body).toMatchObject({
+        monthly_price: '0.01',
+        annual_price: '0.01',
+      });
     });
 
     it('creates it as Empresarial when the operator chooses it on the control (US1-2, X3)', async () => {
@@ -434,6 +472,34 @@ describe('SubscriptionCreatePage', { timeout: 30_000 }, () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       expect(screen.queryByText('Un texto de la API')).not.toBeInTheDocument();
+    });
+
+    it('shows a refusal of the prices next to each price, with an own text (028, FR-003)', async () => {
+      start();
+      // The form never sends a price the API refuses (028): the refusal is answered by hand.
+      server.use(
+        http.post(subscriptionsUrl(PATH), () =>
+          HttpResponse.json(
+            errorBody('validation_error', [
+              { field: 'monthly_price', message: 'Un texto de la API' },
+              { field: 'annual_price', message: 'Otro texto de la API' },
+            ]),
+            { status: 422 },
+          ),
+        ),
+      );
+      const { user } = renderCreate();
+      await fillIn(user);
+
+      await user.click(save());
+
+      await waitFor(() => {
+        expect(price()).toHaveAccessibleDescription(text.errors.fields.monthlyPrice);
+      });
+      expect(annualPrice()).toHaveAccessibleDescription(text.errors.fields.annualPrice);
+      expect(price()).toHaveFocus();
+      expect(screen.queryByText('Un texto de la API')).not.toBeInTheDocument();
+      expect(screen.queryByText('Otro texto de la API')).not.toBeInTheDocument();
     });
 
     it('shows a refusal of the subscription type next to its control, keeping what was typed (US1-5)', async () => {

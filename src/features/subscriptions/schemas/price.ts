@@ -1,7 +1,8 @@
 /**
- * The monthly price as the operator writes it (clarification 8): only digits and an optional
- * decimal point with up to two decimals, from 0 to 99,999,999.99. Commas, "$" and any other
- * character are an error, so what is saved is exactly what was written.
+ * The format of a price as the operator writes it (clarification 8): only digits and an optional
+ * decimal point with up to two decimals, up to 99,999,999.99. Commas, "$" and any other character
+ * are an error, so what is saved is exactly what was written. The minimum, 0.01, is not part of the
+ * format: the form checks it with `toCents` (028).
  */
 export const PRICE_INPUT_PATTERN = /^\d{1,8}(\.\d{1,2})?$/;
 

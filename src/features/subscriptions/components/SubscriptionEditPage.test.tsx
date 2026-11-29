@@ -141,6 +141,47 @@ describe('SubscriptionEditPage', { timeout: 30_000 }, () => {
     });
   });
 
+  describe('a price of 0 (028)', () => {
+    it('refuses changing the monthly price to 0 next to it, and sends nothing (US1-4)', async () => {
+      const catalog = start();
+      const { user } = renderEdit();
+      await formReady();
+
+      await user.clear(price());
+      await user.type(price(), '0');
+      await user.click(save());
+
+      expect(price()).toHaveAccessibleDescription(text.validation.priceInvalid);
+      expect(catalog.requestsTo('PATCH', PATCHES)).toHaveLength(0);
+      expect(screen.queryByText(/^Detalle 2:/)).not.toBeInTheDocument();
+    });
+
+    it('asks for a price above 0 to save any change of a plan that already costs 0 (edge case)', async () => {
+      const catalog = start();
+      const { user } = renderEdit(4);
+      await waitFor(() => {
+        expect(name()).toHaveValue('Enterprise');
+        expect(save()).not.toBeDisabled();
+      });
+      expect(price()).toHaveValue('0.00');
+
+      await user.type(name(), ' Plus');
+      await user.click(save());
+
+      expect(price()).toHaveAccessibleDescription(text.validation.priceInvalid);
+      expect(catalog.requestsTo('PATCH', '/api/v1/subscriptions/4')).toHaveLength(0);
+
+      await user.clear(price());
+      await user.type(price(), '0.01');
+      await user.click(save());
+
+      await screen.findByText(/^Detalle 4:/);
+      expect(
+        catalog.requestsTo('PATCH', '/api/v1/subscriptions/4').map((request) => request.body),
+      ).toEqual([{ name: 'Enterprise Plus', monthly_price: '0.01' }]);
+    });
+  });
+
   describe('sending only what changed (FR-012)', () => {
     it('sends only the price when only the price changed', async () => {
       const catalog = start();

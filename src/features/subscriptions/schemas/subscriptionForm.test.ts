@@ -41,6 +41,12 @@ function errorAt(values: SubscriptionFormValues, path: string): string | undefin
   return result.error?.issues.find((issue) => issue.path.join('.') === path)?.message;
 }
 
+/** How many messages the form has for one path. */
+function issuesAt(values: SubscriptionFormValues, path: string): number {
+  const result = subscriptionFormSchema.safeParse(values);
+  return result.error?.issues.filter((issue) => issue.path.join('.') === path).length ?? 0;
+}
+
 describe('subscriptionFormSchema', () => {
   it('accepts a valid subscription, and one with nothing optional', () => {
     expect(subscriptionFormSchema.safeParse(valid).success).toBe(true);
@@ -145,13 +151,23 @@ describe('subscriptionFormSchema', () => {
   });
 
   describe('the monthly price', () => {
-    it.each(['0', '4500', '4500.5', '4500.50', '99999999.99', ' 4500 '])('accepts %j', (price) => {
-      expect(errorAt({ ...valid, monthlyPrice: price }, 'monthlyPrice')).toBeUndefined();
-    });
+    it.each(['0.01', '00.50', '4500', '4500.5', '4500.50', '99999999.99', ' 4500 '])(
+      'accepts %j',
+      (price) => {
+        expect(errorAt({ ...valid, monthlyPrice: price }, 'monthlyPrice')).toBeUndefined();
+      },
+    );
 
     it.each(['', '   '])('is required (%j)', (price) => {
       expect(errorAt({ ...valid, monthlyPrice: price }, 'monthlyPrice')).toBe(text.priceRequired);
     });
+
+    it.each(['0', '00', '0.0', '0.00', ' 0 '])(
+      'rejects %j: a price must be more than 0 (028, FR-001)',
+      (price) => {
+        expect(errorAt({ ...valid, monthlyPrice: price }, 'monthlyPrice')).toBe(text.priceInvalid);
+      },
+    );
 
     it.each(['4,500', '$4500', '-1', '12.345', '100000000', '1e3', '4500.', '.5', 'abc'])(
       'rejects %j: commas, "$" and any other character are an error',
@@ -159,11 +175,28 @@ describe('subscriptionFormSchema', () => {
         expect(errorAt({ ...valid, monthlyPrice: price }, 'monthlyPrice')).toBe(text.priceInvalid);
       },
     );
+
+    it.each(['4,500', 'abc'])('tells a mistyped price %j once, not also as 0 (028)', (price) => {
+      expect(issuesAt({ ...valid, monthlyPrice: price }, 'monthlyPrice')).toBe(1);
+    });
   });
 
   describe('the annual price', () => {
-    it.each(['0', '45000', '45000.5', '99999999.99'])('accepts %j', (price) => {
+    it.each(['0.01', '00.50', '45000', '45000.5', '99999999.99'])('accepts %j', (price) => {
       expect(errorAt({ ...valid, annualPrice: price }, 'annualPrice')).toBeUndefined();
+    });
+
+    it.each(['0', '00', '0.0', '0.00', ' 0 '])(
+      'rejects %j: a price must be more than 0 (028, FR-001)',
+      (price) => {
+        expect(errorAt({ ...valid, annualPrice: price }, 'annualPrice')).toBe(
+          text.annualPriceInvalid,
+        );
+      },
+    );
+
+    it.each(['4,500', 'abc'])('tells a mistyped price %j once, not also as 0 (028)', (price) => {
+      expect(issuesAt({ ...valid, annualPrice: price }, 'annualPrice')).toBe(1);
     });
 
     it.each(['', '   '])('is required (%j)', (price) => {
@@ -180,6 +213,13 @@ describe('subscriptionFormSchema', () => {
         );
       },
     );
+  });
+
+  it('tells an invalid price with the range from 0.01, the same for both prices (028, FR-002)', () => {
+    expect(text.priceInvalid).toBe(
+      'Escribe un importe de 0.01 a 99,999,999.99 solo con números y hasta dos decimales.',
+    );
+    expect(text.annualPriceInvalid).toBe(text.priceInvalid);
   });
 
   describe('the trial days', () => {
