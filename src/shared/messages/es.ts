@@ -2,7 +2,7 @@
 
 /** How a monthly or annual price is written: the form tells it, and so does a refusal of that field. */
 const PRICE_RULE =
-  'Escribe un importe de 0 a 99,999,999.99 solo con números y hasta dos decimales.';
+  'Escribe un importe de 0.01 a 99,999,999.99 solo con números y hasta dos decimales.';
 
 /** How a clinic limit is written (consultorios, doctores, asistentes, pacientes nuevos al año). */
 const LIMIT_RULE = 'Escribe un número entero de 0 a 1,000,000.';

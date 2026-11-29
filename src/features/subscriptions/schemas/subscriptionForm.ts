@@ -42,6 +42,19 @@ const clinicsLimitShapeSchema = z
   .min(1, { error: text.clinicsLimitInvalid, abort: true })
   .regex(CLINIC_LIMIT_PATTERN, { error: text.clinicsLimitInvalid });
 
+/**
+ * A monthly or annual price: the format of `PRICE_INPUT_PATTERN` and more than 0 (028, research
+ * D1), so "0", "00", "0.0" and "0.00" are told with the same message as any other invalid price.
+ * A mistyped price stops at the format, so it is told once and not also as 0.
+ */
+const priceSchema = (required: string, invalid: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: required, abort: true })
+    .regex(PRICE_INPUT_PATTERN, { error: invalid, abort: true })
+    .refine((value) => toCents(value) > 0, { error: invalid });
+
 const moduleKeysSchema = z.custom<ReadonlySet<string>>((value) => value instanceof Set);
 
 // None of these schemas transforms its value (`trim` does not change the type), so what the form
@@ -62,16 +75,8 @@ export const subscriptionFormSchema = z
     // which the schema of `Subscription` deliberately does not reject either).
     subscriptionTypeId: z.number().int().positive(),
     clinicsLimit: clinicsLimitShapeSchema,
-    monthlyPrice: z
-      .string()
-      .trim()
-      .min(1, { error: text.priceRequired, abort: true })
-      .regex(PRICE_INPUT_PATTERN, text.priceInvalid),
-    annualPrice: z
-      .string()
-      .trim()
-      .min(1, { error: text.annualPriceRequired, abort: true })
-      .regex(PRICE_INPUT_PATTERN, text.annualPriceInvalid),
+    monthlyPrice: priceSchema(text.priceRequired, text.priceInvalid),
+    annualPrice: priceSchema(text.annualPriceRequired, text.annualPriceInvalid),
     trialDays: trialDaysSchema,
     selfService: z.boolean(),
     moduleKeys: moduleKeysSchema,
