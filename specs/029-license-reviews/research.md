@@ -95,7 +95,8 @@ mailySoft-clinicas salen de [contracts/](contracts/); aquí solo se citan.
   - **Decisión de Emanuel**: `frame-ancestors 'self'` en la CSP del despliegue (README, contracts/environment.md). Solo
     deja enmarcar desde el mismo origen, y quien controla ese origen ya tiene la sesión: contra el *clickjacking* desde
     otros sitios protege igual que `'none'`.
-  - Sin probar: Firefox (no instalado en la Mac de la prueba). Edge comparte motor con Chrome.
+  - Firefox 157 (build de Playwright, con pdf.js), bajado a pedido de Emanuel: la constancia se ve con `'none'` y con `'self'`, sin reportes; con `sandbox`
+    el visor abre vacío. Edge comparte motor con Chrome y no se probó aparte.
 - **Descartado**:
   - pdf.js como dependencia: cientos de KB y control fino que no hace falta; la constitución pide dependencias
     mínimas. Se reconsidera solo si el visor del navegador falla en V9.

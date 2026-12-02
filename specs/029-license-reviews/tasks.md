@@ -419,11 +419,11 @@ FR-014, FR-015).
   en `localStorage`/`sessionStorage` (FR-018, SC-003), y que ningún componente pase de 250 líneas
 - [X] T049 Correr `npm run typecheck`, `npm run lint`, `npm run format:check` y `npm run test:coverage` (80 % en las capas
   de la feature y en `shared/api`) y dejar todo en verde
-- [ ] T050 Validar a mano V9 del quickstart: servir `dist/` con la CSP del README más `frame-src … blob:` y abrir la
+- [X] T050 Validar a mano V9 del quickstart: servir `dist/` con la CSP del README más `frame-src … blob:` y abrir la
   constancia en Chrome, Edge, Firefox y Safari; anotar el resultado. Si algún navegador la bloquea por `object-src
   'none'`, detenerse y decidir con Emanuel según research D4 antes de seguir. **2-dic**: Chrome 158 y Safari 26.6
   hechos con un arnés (research D4); Safari bloqueaba por `frame-ancestors 'none'` y Emanuel decidió `'self'`. Edge
-  comparte motor con Chrome. **Falta Firefox** (no estaba instalado)
+  comparte motor con Chrome. Firefox 157 (build de Playwright, con pdf.js) también la muestra, con `'none'` y con `'self'`
 - [X] T051 Quitar el «Sync Impact Report» del inicio de `.specify/memory/constitution.md` antes del commit (es temporal,
   como en las enmiendas anteriores)
 - [X] T052 Repasar el Constitution Check de plan.md contra lo construido y anotar cualquier diferencia

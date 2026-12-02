@@ -111,7 +111,7 @@ decisión; ❌ desvío que hay que justificar o aprobar). «Después»: tras el 
 | V. Rutas protegidas; *fail closed* | `/license-reviews` bajo `ProtectedRoute` y `RequirePermission` (D1) | ✅ | ✅ |
 | V. Autorización en un único módulo de políticas; 403 manejado | `can()` y `getLicenseReviewCapabilities`, con prueba primero; el 403 de cada operación (D1, D11) | ✅ | ✅ |
 | V. Sin tokens ni datos personales en registros; sin `dangerouslySetInnerHTML` | Nada de la persona, la cédula, el motivo ni la constancia llega al `logger` (D17); el PDF va en un `iframe`, no en el DOM | ✅ | ✅ |
-| V. HTTPS; CSP restrictiva (DEBERÍA) | `frame-src` gana `blob:` y `frame-ancestors` pasa de `'none'` a `'self'` (Safari, V9); `object-src 'none'` se queda (D4) | ⚠️ | ✅ Chrome y Safari (V9); Firefox sin probar |
+| V. HTTPS; CSP restrictiva (DEBERÍA) | `frame-src` gana `blob:` y `frame-ancestors` pasa de `'none'` a `'self'` (Safari, V9); `object-src 'none'` se queda (D4) | ⚠️ | ✅ Chrome, Safari y Firefox (V9) |
 | VI. MUI con el tema central; textos en el módulo de mensajes; localización | `Dialog`, `List`, `Chip`, Data Grid en español; `messages.licenseReviews` (data-model §6) | ✅ | ✅ |
 | VI. Estados de carga, vacío, error y éxito; mutaciones notificadas | Tablas de [app-routes.md](contracts/app-routes.md); avisos de éxito y error en cada acción | ✅ | ✅ |
 | VI. Patrón de recursos administrados | La bandeja no se crea, edita ni elimina: es una cola de trabajo. La enmienda 1.9.0 lo dice (D7, D14) | ❌ | ✅ (v1.9.0) |

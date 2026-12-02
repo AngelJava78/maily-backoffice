@@ -39,7 +39,7 @@ frame-ancestors 'self'                         # antes 'none': Safari lo aplica 
   (reporte `frame-ancestors`). Chrome 158 no lo aplica. `'self'` solo deja enmarcar el Backoffice desde su mismo
   origen: contra el *clickjacking* desde otros sitios protege igual que `'none'`.
 - `object-src 'none'` se queda: no estorba al visor de PDF de Chrome ni al de Safari (V9).
-- Sin probar: Firefox (no estaba instalado en la Mac de la prueba). Edge comparte motor con Chrome.
+- Firefox 157 (build de Playwright, con pdf.js) la muestra con `'none'` y con `'self'`, sin reportes. Edge comparte motor con Chrome y no se probó aparte.
 
 ## Lo que bloquea usar la sección con datos reales
 
