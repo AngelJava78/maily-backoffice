@@ -26,7 +26,7 @@ Enfoque técnico, con el detalle y las alternativas en [research.md](research.md
    bytes `%PDF-` (D3).
 3. **La constancia**: `iframe` con dirección `blob:` tipada por el Backoffice, revocada al cerrar; consulta con
    `gcTime: 0`, sin reenfoque, una lectura auditada por apertura; sin botón de descarga (D4, D5). CSP:
-   `frame-src blob:`; el efecto de `object-src 'none'` en los visores está **sin verificar** (V9).
+   `frame-src blob:` y `frame-ancestors 'self'` (V9, 2-dic: Safari aplica `frame-ancestors` al documento `blob:`).
 4. **Bandeja y revisión**: Data Grid de servidor con página en la URL (D6); la revisión es un diálogo sobre la bandeja
    porque el contrato no da una lectura de la persona con su nombre (D7, D8).
 5. **Acciones**: tres mutaciones sin reintentos que envían la cédula y la institución que se ven; invalidan bandeja y
@@ -111,7 +111,7 @@ decisión; ❌ desvío que hay que justificar o aprobar). «Después»: tras el 
 | V. Rutas protegidas; *fail closed* | `/license-reviews` bajo `ProtectedRoute` y `RequirePermission` (D1) | ✅ | ✅ |
 | V. Autorización en un único módulo de políticas; 403 manejado | `can()` y `getLicenseReviewCapabilities`, con prueba primero; el 403 de cada operación (D1, D11) | ✅ | ✅ |
 | V. Sin tokens ni datos personales en registros; sin `dangerouslySetInnerHTML` | Nada de la persona, la cédula, el motivo ni la constancia llega al `logger` (D17); el PDF va en un `iframe`, no en el DOM | ✅ | ✅ |
-| V. HTTPS; CSP restrictiva (DEBERÍA) | `frame-src` gana `blob:`; `object-src 'none'` se queda; su efecto en los visores de PDF se verifica en V9 (D4) | ⚠️ | ⚠️ (V9) |
+| V. HTTPS; CSP restrictiva (DEBERÍA) | `frame-src` gana `blob:` y `frame-ancestors` pasa de `'none'` a `'self'` (Safari, V9); `object-src 'none'` se queda (D4) | ⚠️ | ✅ Chrome y Safari (V9); Firefox sin probar |
 | VI. MUI con el tema central; textos en el módulo de mensajes; localización | `Dialog`, `List`, `Chip`, Data Grid en español; `messages.licenseReviews` (data-model §6) | ✅ | ✅ |
 | VI. Estados de carga, vacío, error y éxito; mutaciones notificadas | Tablas de [app-routes.md](contracts/app-routes.md); avisos de éxito y error en cada acción | ✅ | ✅ |
 | VI. Patrón de recursos administrados | La bandeja no se crea, edita ni elimina: es una cola de trabajo. La enmienda 1.9.0 lo dice (D7, D14) | ❌ | ✅ (v1.9.0) |

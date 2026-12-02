@@ -61,7 +61,7 @@ de la US3.
   `staff_reviews` de Azure.
 - **Cambio al contrato 015**: que la sesión de Clínicas confirme si `ReviewWrite` acepta la institución y con qué forma.
   Se confirma en T013, antes del simulador, y T057 lo vuelve a comprobar antes del PR.
-- **Para V9 a V13 del quickstart**: Clínicas 015 en `http://127.0.0.1:8001`, maily-system-api, una cuenta con el rol
+- **Para V9 a V13 del quickstart**: Clínicas 015 en `http://127.0.0.1:8003`, maily-system-api, una cuenta con el rol
   Support y doctoras de prueba de plan Individual con PDF de prueba (nunca constancias reales).
 
 ---
@@ -78,10 +78,10 @@ configuración. Ninguna dependencia nueva (D18).
   `pages`, y un `index.ts` vacío; agregar `forbidAuthImports('license-reviews', 'research D1 of 029')` en
   `eslint.config.js`, junto a la de `health`
 - [X] T003 [P] Agregar el proxy `/proxy/clinics` en `vite.config.ts`: destino `env.CLINICS_API_PROXY_TARGET ??
-  'http://127.0.0.1:8001'`, `changeOrigin: true` y `rewrite` que quita `/proxy/clinics`, como `/proxy/users`
+  'http://127.0.0.1:8003'`, `changeOrigin: true` y `rewrite` que quita `/proxy/clinics`, como `/proxy/users`
   (research D2; contracts/environment.md)
 - [X] T004 [P] En `.env.example`, reemplazar `# VITE_CLINICS_API_URL=` por `VITE_CLINICS_API_URL=/proxy/clinics` con un
-  comentario de la feature 029, y agregar `# CLINICS_API_PROXY_TARGET=http://127.0.0.1:8001` en «Solo desarrollo»
+  comentario de la feature 029, y agregar `# CLINICS_API_PROXY_TARGET=http://127.0.0.1:8003` en «Solo desarrollo»
 
 ---
 
@@ -421,21 +421,27 @@ FR-014, FR-015).
   de la feature y en `shared/api`) y dejar todo en verde
 - [ ] T050 Validar a mano V9 del quickstart: servir `dist/` con la CSP del README más `frame-src … blob:` y abrir la
   constancia en Chrome, Edge, Firefox y Safari; anotar el resultado. Si algún navegador la bloquea por `object-src
-  'none'`, detenerse y decidir con Emanuel según research D4 antes de seguir
+  'none'`, detenerse y decidir con Emanuel según research D4 antes de seguir. **2-dic**: Chrome 158 y Safari 26.6
+  hechos con un arnés (research D4); Safari bloqueaba por `frame-ancestors 'none'` y Emanuel decidió `'self'`. Edge
+  comparte motor con Chrome. **Falta Firefox** (no estaba instalado)
 - [X] T051 Quitar el «Sync Impact Report» del inicio de `.specify/memory/constitution.md` antes del commit (es temporal,
   como en las enmiendas anteriores)
 - [X] T052 Repasar el Constitution Check de plan.md contra lo construido y anotar cualquier diferencia
-- [ ] T053 Con Clínicas 015 en marcha: V1, V10, V11, V12 y V13 del quickstart, solo con personas y PDF de prueba
+- [ ] T053 Con Clínicas 015 en marcha: V1, V10, V11, V12 y V13 del quickstart, solo con personas y PDF de prueba.
+  **Bloqueada el 2-dic**: la V34 está fusionada en mailySoft-DB (#22) pero Azure sigue en la V33 (sin
+  `professional_verifications`), y la 015 sigue sin fusionar (clinicas#24): no hay contra qué probar
 - [X] T054 Anotar en «Notas de implementación» lo que quede para la feature posterior (historial de revisiones de Maily)
 - [X] T055 Revisar que `contracts/clinics-015-license-verification-api.md` siga siendo igual al de Clínicas
   (`shasum -a 256` contra el sha de su cabecera); si cambió, comparar, ajustar esquemas, simulador y `api`, y copiar
   una foto nueva
-- [ ] T056 E2E (`e2e/license-reviews.spec.ts`): solo cuando exista un ambiente de pruebas con Clínicas 015 y una cuenta
-  con `staff_reviews:*`; mientras no exista, se omite como las demás pruebas E2E sin variables
-- [ ] T057 **Antes del PR**: volver a leer (sin modificar) `ReviewWrite` en
+- [X] T056 E2E (`e2e/license-reviews.spec.ts`): solo cuando exista un ambiente de pruebas con Clínicas 015 y una cuenta
+  con `staff_reviews:*`; mientras no exista, se omite como las demás pruebas E2E sin variables. **2-dic**: escrita
+  (V10, y V11 con V12 verificando y retirando la misma cédula, sin rechazar); hoy se omite sin las cuentas `A1`
+- [X] T057 **Antes del PR**: volver a leer (sin modificar) `ReviewWrite` en
   `mailySoft-clinicas/src/dtos/professional_credential.py` y confirmar que sigue como se acordó en T013. Si cambió,
   ajustar `licenseReviewsApi.ts`, el simulador, sus pruebas y consumo §4 antes de abrir el PR (con `extra="forbid"`, un
-  campo de más o de menos da 422 a toda revisión)
+  campo de más o de menos da 422 a toda revisión). **2-dic**: sin cambios contra `148f4a0`, la cabeza de clinicas#24
+  (el contrato conserva el sha 91b5f5647656)
 
 ---
 
@@ -567,3 +573,9 @@ Desplegar el Backoffice antes solo deja la sección con errores de contrato.
   `read` + `delete` sin `write`, ya cubierto en T042), G5 («Sin nombre registrado» en T025), G6 (sin botón propio de descarga en
   T032), G7 (prueba que espíe el `logger`), G8 (recorrido solo con teclado), F1 (marca [P] de T015), T1 (estructura del
   plan sin `useLicenseReviewsLocation.ts` ni `policy/capabilities.ts`) y A1 (cerrado con T013).
+- (2-dic) Puerto de Clínicas en desarrollo: el valor por defecto de `CLINICS_API_PROXY_TARGET` decía 8001 y que era «el
+  puerto de `levantar.sh clinics`», pero ese script levanta Clínicas en el 8003 (tabla de puertos del equipo) y el 8001
+  es maily-system-api: el proxy le habría pegado al servicio equivocado. Pasó a 8003 en `vite.config.ts`,
+  `.env.example`, el README, los dos `environment.md`, research D2, el quickstart y T003, T004.
+- (2-dic, T050) La CSP del despliegue cambia `frame-ancestors 'none'` por `'self'`: Safari aplica `frame-ancestors` al
+  documento `blob:` del visor (research D4). Es un cambio para quien despliega (Angel), igual que `frame-src blob:`.

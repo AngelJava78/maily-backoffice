@@ -27,7 +27,8 @@ mailySoft-clinicas salen de [contracts/](contracts/); aquí solo se citan.
   - Sin la variable, la página dice que la revisión de cédulas no está disponible en ese ambiente y no consulta nada
     (FR-017). La entrada del menú se sigue mostrando a quien tiene el permiso.
   - En desarrollo, el proxy de Vite `/proxy/clinics` → `CLINICS_API_PROXY_TARGET` (por defecto
-    `http://127.0.0.1:8001`, el puerto de `levantar.sh clinics`), igual que `/proxy/users` y `/proxy/subscriptions`:
+    `http://127.0.0.1:8003`, el de Clínicas en la tabla de puertos del equipo; hasta el 2-dic decía 8001, que ahí es
+    maily-system-api), igual que `/proxy/users` y `/proxy/subscriptions`:
     evita depender del CORS de Clínicas en local. `.env.example` propone `VITE_CLINICS_API_URL=/proxy/clinics`.
   - El token solo va al origen de esa base: ya lo garantiza el cliente (`url.origin === base.origin`).
 - **Por qué**:
@@ -83,6 +84,18 @@ mailySoft-clinicas salen de [contracts/](contracts/); aquí solo se citan.
     eso. Si pasa, las salidas, en este orden: permitir `object-src blob:` solo si el visor lo necesita, abrir la
     constancia en una pestaña nueva, o descargarla.
   - **`sandbox`**: en Chrome un `iframe` con `sandbox` no muestra PDF (por eso no se usa); confirmarlo en V9.
+- **Resultado de V9 (2-dic)**: un arnés local sirvió, con la CSP del README más `report-uri`, una página que crea el
+  `iframe` como `CertificateViewer` (PDF de prueba, `Blob` tipado, sin `sandbox`, `referrerPolicy` no-referrer):
+  - Chrome 158: la constancia se ve con la CSP del README y no hay reportes. Con `sandbox` no se ve (confirmado).
+  - Safari 26.6: con `frame-ancestors 'none'` **no se ve**. El documento `blob:` hereda la política de quien lo crea y
+    Safari le aplica `frame-ancestors` (llega un reporte `frame-ancestors`). Con `frame-ancestors 'self'` carga su visor
+    (el documento es un `<embed>` de PDF) sin reportes.
+  - `object-src 'none'` no estorba en ninguno de los dos. Un `<object>` en lugar del `iframe` da, en Safari,
+    violaciones de `connect-src`: descartado.
+  - **Decisión de Emanuel**: `frame-ancestors 'self'` en la CSP del despliegue (README, contracts/environment.md). Solo
+    deja enmarcar desde el mismo origen, y quien controla ese origen ya tiene la sesión: contra el *clickjacking* desde
+    otros sitios protege igual que `'none'`.
+  - Sin probar: Firefox (no instalado en la Mac de la prueba). Edge comparte motor con Chrome.
 - **Descartado**:
   - pdf.js como dependencia: cientos de KB y control fino que no hace falta; la constitución pide dependencias
     mínimas. Se reconsidera solo si el visor del navegador falla en V9.

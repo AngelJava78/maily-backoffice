@@ -62,7 +62,7 @@ Todas son públicas (`VITE_*`, nunca llevan secretos), se validan con Zod al arr
 | `APP_COMMIT_SHA` y `APP_BUILD_DATE` | No          | Al compilar (las lee `vite.config.ts`): el commit y la fecha ISO 8601 del build que muestra el bloque «Backoffice»; sin ellas se ve «No disponible». La versión sale de `package.json`. |
 | `USERS_API_PROXY_TARGET`            | No          | Solo desarrollo: destino del proxy `/proxy/users` (por defecto `127.0.0.1:8000`).                                                                                                       |
 | `SUBSCRIPTIONS_API_PROXY_TARGET`    | No          | Solo desarrollo: destino del proxy `/proxy/subscriptions` (por defecto `127.0.0.1:8010`, el puerto que documenta la API).                                                               |
-| `CLINICS_API_PROXY_TARGET`          | No          | Solo desarrollo: destino del proxy `/proxy/clinics` (por defecto `127.0.0.1:8001`, el puerto de `levantar.sh clinics`; feature 029).                                                    |     |
+| `CLINICS_API_PROXY_TARGET`          | No          | Solo desarrollo: destino del proxy `/proxy/clinics` (por defecto `127.0.0.1:8003`, el de Clínicas en la tabla de puertos del equipo; feature 029).                                      |     |
 | `PATIENTS_API_PROXY_TARGET`         | No          | Solo desarrollo y opcional: si se define, el proxy `/proxy/patients` lleva a mailySoft-pacientes, para la comprobación directa sin su CORS.                                             |
 
 ## Scripts
@@ -126,7 +126,7 @@ JS de la ruta de entrada tras la feature 016: **306,6 KB gzip** de 320, medido e
   default-src 'self'; script-src 'self'; style-src 'self' 'nonce-<NONCE>';
   connect-src 'self' https://<dominio-de-auth0> https://<origen-de-las-apis>;
   frame-src https://<dominio-de-auth0> blob:; worker-src blob:; img-src 'self' data:;
-  object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  object-src 'none'; base-uri 'self'; frame-ancestors 'self'
   ```
 
   - `connect-src` y `frame-src` permiten a Auth0 (el SDK renueva el token con una petición o, de respaldo, con un iframe); `worker-src blob:` es necesario porque el SDK guarda el _refresh token_ en un Web Worker creado desde un _blob_. Quita de `connect-src` los orígenes de las APIs si las sirve el mismo origen mediante proxy.
@@ -140,7 +140,7 @@ JS de la ruta de entrada tras la feature 016: **306,6 KB gzip** de 320, medido e
   - Inyecta el commit y la fecha al compilar, por ejemplo en Git Bash o en el pipeline: `APP_COMMIT_SHA=$(git rev-parse HEAD) APP_BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) npm run build`.
 - **Revisión de cédulas** (feature 029, [environment.md](specs/029-license-reviews/contracts/environment.md)):
   - `VITE_CLINICS_API_URL` con la URL `https` de mailySoft-clinicas, cuyo `CORS_ALLOWED_ORIGINS` debe incluir el origen del Backoffice (o un intermediario del mismo origen); agrega ese origen a `connect-src`.
-  - `frame-src … blob:` (arriba): la constancia se muestra en un `iframe` con una dirección `blob:`. Sin verificar todavía: si algún navegador bloquea su visor de PDF por heredar `object-src 'none'`, se decide según la decisión D4 de la investigación de la 029 (prueba V9 de su quickstart).
+  - `frame-src … blob:` y `frame-ancestors 'self'` (arriba): la constancia se muestra en un `iframe` con una dirección `blob:`, y ese documento hereda la CSP del Backoffice. Con `frame-ancestors 'none'`, Safari lo aplica al propio `iframe` y la constancia no se ve; `'self'` solo deja enmarcar desde el mismo origen. `object-src 'none'` no estorba al visor (prueba V9 de la 029, 2-dic: Chrome 158 y Safari 26.6; Firefox sin probar).
   - El `AUTH0_AUDIENCE` de Clínicas debe ser el mismo `VITE_AUTH0_AUDIENCE` del Backoffice: compruébalo sin imprimir los valores (prueba V1).
   - El servidor debe devolver `index.html` también en `/license-reviews` (el _fallback_ de la SPA).
 - Registrar en Auth0 las URL de callback (`/callback`), de cierre de sesión (`/access` y `/access/idle`) y los orígenes web de cada entorno.

@@ -24,7 +24,7 @@ Variables solo de desarrollo, leídas por `vite.config.ts` (sin prefijo `VITE_`,
 |---|---|---|
 | `USERS_API_PROXY_TARGET` | `http://127.0.0.1:8000` | Destino del proxy `/proxy/users` en `npm run dev`. |
 | `SUBSCRIPTIONS_API_PROXY_TARGET` | `http://127.0.0.1:8010` | Destino del proxy `/proxy/subscriptions` en `npm run dev` (feature 003; el puerto que documenta la API). |
-| `CLINICS_API_PROXY_TARGET` | `http://127.0.0.1:8001` | Destino del proxy `/proxy/clinics` en `npm run dev` (feature 029; el puerto de `levantar.sh clinics`). |
+| `CLINICS_API_PROXY_TARGET` | `http://127.0.0.1:8003` | Destino del proxy `/proxy/clinics` en `npm run dev` (feature 029; el puerto de Clínicas en la tabla de puertos del equipo). |
 
 ## `.env.example` (contenido previsto)
 
@@ -40,7 +40,7 @@ VITE_CLINICS_API_URL=/proxy/clinics
 # Solo desarrollo (las lee vite.config.ts):
 # USERS_API_PROXY_TARGET=http://127.0.0.1:8000
 # SUBSCRIPTIONS_API_PROXY_TARGET=http://127.0.0.1:8010
-# CLINICS_API_PROXY_TARGET=http://127.0.0.1:8001
+# CLINICS_API_PROXY_TARGET=http://127.0.0.1:8003
 ```
 
 ## Servidor de desarrollo

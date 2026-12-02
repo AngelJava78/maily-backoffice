@@ -5,7 +5,7 @@
 | Variable | Obligatoria | Regla | Cambio en la 029 |
 |---|---|---|---|
 | `VITE_CLINICS_API_URL` | No | La de las demás APIs (`optionalApiBase` de `env.ts`, feature 001): ruta del mismo origen que empieza con `/` o URL `http(s)`, `https` en producción, sin `/` final; vacía = sin definir | Ahora se usa. Sin ella, la sección explica que no está disponible (research D2). `.env.example` la propone como `/proxy/clinics` |
-| `CLINICS_API_PROXY_TARGET` | No (solo desarrollo, la lee `vite.config.ts`) | URL del servicio | **Nueva**: destino del proxy `/proxy/clinics`; por defecto `http://127.0.0.1:8001` (el puerto de `levantar.sh clinics`) |
+| `CLINICS_API_PROXY_TARGET` | No (solo desarrollo, la lee `vite.config.ts`) | URL del servicio | **Nueva**: destino del proxy `/proxy/clinics`; por defecto `http://127.0.0.1:8003` (el de Clínicas en la tabla de puertos del equipo; 8001 es maily-system-api) |
 
 `environment.md` de la 001 y el README se actualizan con las dos.
 
@@ -31,10 +31,15 @@ Cambios al punto de partida del README:
 ```text
 connect-src … https://<origen-de-clinicas>     # si Clínicas no se sirve por el mismo origen
 frame-src https://<dominio-de-auth0> blob:     # la constancia se muestra en un iframe con dirección blob:
+frame-ancestors 'self'                         # antes 'none': Safari lo aplica al iframe blob: (V9)
 ```
 
-- `object-src 'none'` se queda. **Sin verificar**: si algún navegador bloquea su visor de PDF dentro de un documento
-  `blob:` por heredar `object-src 'none'`, se decide en la implementación (research D4, quickstart V9).
+- **`frame-ancestors 'self'` en lugar de `'none'`** (decidido por Emanuel el 2-dic, research D4): el documento `blob:`
+  hereda la CSP de quien lo crea, y Safari 26.6 le aplica `frame-ancestors`; con `'none'` la constancia no se ve
+  (reporte `frame-ancestors`). Chrome 158 no lo aplica. `'self'` solo deja enmarcar el Backoffice desde su mismo
+  origen: contra el *clickjacking* desde otros sitios protege igual que `'none'`.
+- `object-src 'none'` se queda: no estorba al visor de PDF de Chrome ni al de Safari (V9).
+- Sin probar: Firefox (no estaba instalado en la Mac de la prueba). Edge comparte motor con Chrome.
 
 ## Lo que bloquea usar la sección con datos reales
 
