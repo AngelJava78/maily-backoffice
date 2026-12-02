@@ -429,7 +429,12 @@ FR-014, FR-015).
 - [X] T052 Repasar el Constitution Check de plan.md contra lo construido y anotar cualquier diferencia
 - [ ] T053 Con Clínicas 015 en marcha: V1, V10, V11, V12 y V13 del quickstart, solo con personas y PDF de prueba.
   **Bloqueada el 2-dic**: la V34 está fusionada en mailySoft-DB (#22) pero Azure sigue en la V33 (sin
-  `professional_verifications`), y la 015 sigue sin fusionar (clinicas#24): no hay contra qué probar
+  `professional_verifications`), y la 015 sigue sin fusionar (clinicas#24): no hay contra qué probar. **2-dic (tarde)**:
+  clinicas#24 fusionada y Azure en la V36. V1 hecha: el `AUTH0_AUDIENCE` del `.env` de Clínicas es igual al
+  `VITE_AUTH0_AUDIENCE` del Backoffice (comparados sin imprimirlos). V11 a V13 siguen bloqueadas: en Azure ninguna
+  persona tiene constancia (0 de 17 perfiles profesionales) y el `.env` local de Clínicas no tiene
+  `STORAGE_ACCOUNT_URL` ni `STORAGE_ACCOUNT_KEY`, así que no se puede subir una. Subirla necesita además el «Mi
+  perfil» del PR B de la 044 del frontend o el token de una doctora de prueba. V10 solo daría la bandeja vacía
 - [X] T054 Anotar en «Notas de implementación» lo que quede para la feature posterior (historial de revisiones de Maily)
 - [X] T055 Revisar que `contracts/clinics-015-license-verification-api.md` siga siendo igual al de Clínicas
   (`shasum -a 256` contra el sha de su cabecera); si cambió, comparar, ajustar esquemas, simulador y `api`, y copiar
