@@ -144,6 +144,7 @@ export const messages = {
       token: 'Token',
       roles: 'Roles y permisos',
       health: 'Salud de servicios',
+      licenseReviews: 'Revisión de cédulas',
     },
   },
   idleDialog: {
@@ -913,6 +914,7 @@ export const messages = {
     healthComponentCreate: 'Nuevo componente',
     healthComponentDetail: 'Detalle del componente',
     healthComponentEdit: 'Editar componente',
+    licenseReviews: 'Revisión de cédulas',
   },
   // Feature 014: "Roles y permisos" — la tabla de roles con los filtros de Tipo y Estatus (features
   // 025 y 027) y, en su propia pantalla, el detalle de un role con sus permisos por módulo y acción.
@@ -1246,6 +1248,118 @@ export const messages = {
         `Vuelve a estar disponible el ${date} ${time.startsWith('1:') ? 'a la' : 'a las'} ${time}`,
       past: (date: string, time: string) =>
         `Su encendido estaba programado para el ${date} ${time.startsWith('1:') ? 'a la' : 'a las'} ${time}`,
+    },
+  },
+  // Feature 029: «Revisión de cédulas», la bandeja de Soporte de Maily para verificar las cédulas de los
+  // doctores de plan Individual contra su constancia (contracts/app-routes.md; research D11 para los
+  // errores). Ningún texto viene del servidor.
+  licenseReviews: {
+    title: 'Revisión de cédulas',
+    notConfigured:
+      'La revisión de cédulas no está disponible en este ambiente: falta configurar la API de clínicas.',
+    refresh: 'Actualizar',
+    total: (count: number) =>
+      count === 1 ? '1 persona pendiente' : `${count} personas pendientes`,
+    empty: 'No hay cédulas pendientes de revisión.',
+    loadFailed: {
+      title: 'No se pudo cargar la bandeja de revisión.',
+      message: 'Revisa tu conexión o inténtalo de nuevo en unos minutos.',
+    },
+    gridLabel: 'Personas con cédulas pendientes',
+    forbiddenInbox: 'No tienes permiso para ver la revisión de cédulas.',
+    columns: {
+      person: 'Persona',
+      certificate: 'Constancia',
+      pending: 'Cédulas pendientes',
+      action: 'Acción',
+    },
+    noName: 'Sin nombre registrado',
+    // «12 nov 2026 · hace 19 días».
+    certificateDate: (date: string, age: string) => `${date} · ${age}`,
+    review: 'Revisar',
+    reviewPerson: (person: string) => `Revisar a ${person}`,
+    kinds: { degree: 'Carrera', specialty: 'Especialidad' },
+    unnamed: { degree: 'Carrera sin nombre', specialty: 'Especialidad sin nombre' },
+    // «Carrera · Médico Cirujano».
+    credential: (kind: string, name: string) => `${kind} · ${name}`,
+    // «Carrera · Médico Cirujano · 1234567».
+    pendingLicense: (credential: string, license: string) => `${credential} · ${license}`,
+    dialog: {
+      certificateUploaded: (date: string) => `Constancia subida el ${date}`,
+      close: 'Cerrar',
+      credentialsTitle: 'Cédulas',
+      certificateTitle: 'Constancia',
+      primary: 'Principal',
+      license: (license: string) => `Cédula ${license}`,
+      noLicense: 'Sin cédula',
+      noInstitution: 'Sin institución',
+      pendingMark: 'Pendiente',
+      status: {
+        unverified: 'Sin verificar',
+        verifiedByMaily: (date: string) => `Verificada por Maily el ${date}`,
+        verifiedByOrganization: (organization: string, date: string) =>
+          `Verificada por ${organization} el ${date}`,
+      },
+      rejectedHere: (reason: string) => `Rechazaste esta cédula: ${reason}`,
+      ownProfile: 'Nadie revisa sus propias cédulas.',
+      unknownOrganization: 'otra organización',
+      loadingLabel: 'Cargando',
+      profileLoading: 'Cargando las cédulas…',
+      profileFailed: 'No se pudieron cargar las cédulas de esta persona.',
+      gone: 'Esta persona ya no se puede revisar desde aquí: dejó de estar activa en esa clínica.',
+      refreshInbox: 'Actualizar la bandeja',
+      certificateFrame: (person: string) => `Constancia de situación profesional de ${person}`,
+      certificateLoading: 'Cargando la constancia…',
+      certificateNotPdf: 'No se pudo abrir la constancia.',
+      certificateGone: 'La persona ya no tiene constancia o dejó de estar activa en esa clínica.',
+      certificateFailed: 'No se pudo cargar la constancia.',
+    },
+    actions: {
+      verify: 'Verificar',
+      verifyLabel: (license: string) => `Verificar la cédula ${license}`,
+      reject: 'Rechazar',
+      rejectLabel: (license: string) => `Rechazar la cédula ${license}`,
+      withdraw: 'Retirar verificación',
+      withdrawLabel: (license: string) =>
+        `Retirar la verificación de Maily de la cédula ${license}`,
+    },
+    verify: {
+      title: 'Verificar cédula',
+      message: (license: string, credential: string, person: string) =>
+        `¿Verificar la cédula ${license} (${credential}) de ${person}? La verificación de Maily vale en todas las clínicas de Maily.`,
+      confirm: 'Verificar',
+      done: (license: string, person: string) => `Verificaste la cédula ${license} de ${person}.`,
+    },
+    reject: {
+      // Names the license it refuses, as the constitution asks of every confirmation (VI, 1.9.0).
+      title: (license: string, credential: string, person: string) =>
+        `Rechazar la cédula ${license} (${credential}) de ${person}`,
+      reasonLabel: 'Motivo del rechazo',
+      reasonHelp: (person: string) =>
+        `${person} verá este motivo en Mi perfil. No incluyas datos personales.`,
+      counter: (count: number) => `${count} / 300`,
+      reasonRequired: 'Escribe el motivo del rechazo.',
+      reasonTooLong: 'El motivo puede tener hasta 300 caracteres.',
+      // A 422 of the service while rejecting, whatever field it names (research D11).
+      reasonRefused: 'No se pudo guardar el motivo. Revísalo e inténtalo de nuevo.',
+      confirm: 'Rechazar',
+      done: (license: string, person: string) => `Rechazaste la cédula ${license} de ${person}.`,
+    },
+    withdraw: {
+      title: 'Retirar verificación',
+      message: (license: string, person: string) =>
+        `¿Retirar la verificación de Maily de la cédula ${license} de ${person}? Quedará sin verificar donde no la haya verificado una organización.`,
+      confirm: 'Retirar verificación',
+      done: (license: string, person: string) =>
+        `Retiraste la verificación de Maily de la cédula ${license} de ${person}.`,
+    },
+    errors: {
+      changed: 'La cédula o su institución cambiaron mientras la revisabas; vuelve a cargarla.',
+      cannotReview:
+        'Ya no se puede revisar esta cédula: la persona quitó su constancia o la cédula ya no tiene número.',
+      gone: 'La persona ya no está activa en esa clínica o la cédula ya no existe. Actualiza la bandeja.',
+      forbidden: 'No tienes permiso para revisar cédulas.',
+      failed: 'No se pudo completar la acción. Inténtalo de nuevo.',
     },
   },
 } as const;

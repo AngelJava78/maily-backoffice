@@ -702,6 +702,190 @@ describe('createHttpClient', () => {
       await assertion;
     });
   });
+
+  // A file the service hands over, such as the certificate of a person (feature 029, research D3).
+  describe('getBinary', () => {
+    const FILE_URL = `${THINGS_URL}/1/file`;
+    const PDF_BYTES = new TextEncoder().encode('%PDF-1.7 test file');
+
+    function pdfResponse(contentType = 'application/pdf') {
+      return new HttpResponse(PDF_BYTES, { headers: { 'Content-Type': contentType } });
+    }
+
+    it('answers with the file and its media type, asking for that type with the token', async () => {
+      let headers: Headers | undefined;
+      let url: URL | undefined;
+      server.use(
+        http.get(FILE_URL, ({ request }) => {
+          headers = request.headers;
+          url = new URL(request.url);
+          return pdfResponse('application/pdf; charset=binary');
+        }),
+      );
+      const { client } = createClient();
+
+      const result = await client.getBinary('/api/v1/things/1/file', {
+        accept: 'application/pdf',
+        query: { clinic_id: 'c-1', skipped: undefined },
+      });
+
+      expect(headers?.get('authorization')).toBe('Bearer token-1');
+      expect(headers?.get('accept')).toBe('application/pdf');
+      expect(url?.search).toBe('?clinic_id=c-1');
+      expect(result.contentType).toBe('application/pdf; charset=binary');
+      expect(result.blob.size).toBe(PDF_BYTES.length);
+      expect(await result.blob.text()).toBe('%PDF-1.7 test file');
+    });
+
+    it('does not send the token to a host other than the configured one', async () => {
+      let authorization: string | null | undefined;
+      server.use(
+        http.get('https://other.example.com/file', ({ request }) => {
+          authorization = request.headers.get('authorization');
+          return pdfResponse();
+        }),
+      );
+      const { client, getAccessToken } = createClient();
+
+      await client.getBinary('https://other.example.com/file', { accept: 'application/pdf' });
+
+      expect(authorization).toBeNull();
+      expect(getAccessToken).not.toHaveBeenCalled();
+    });
+
+    it('reports a file of another media type as a contract failure', async () => {
+      server.use(http.get(FILE_URL, () => pdfResponse('text/html')));
+      const { client } = createClient();
+
+      const failure: unknown = await client
+        .getBinary('/api/v1/things/1/file', { accept: 'application/pdf' })
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(ApiError);
+      expect(failure).toMatchObject({ kind: 'contract', status: 200, isRetryable: false });
+    });
+
+    it('reports a file without a media type as a contract failure', async () => {
+      server.use(http.get(FILE_URL, () => new HttpResponse(PDF_BYTES)));
+      const { client } = createClient();
+
+      await expect(
+        client.getBinary('/api/v1/things/1/file', { accept: 'application/pdf' }),
+      ).rejects.toMatchObject({ kind: 'contract' });
+    });
+
+    it('turns an error response into the ApiError of the service', async () => {
+      server.use(
+        http.get(FILE_URL, () =>
+          HttpResponse.json(
+            {
+              code: 'validation_error',
+              message: 'Datos inválidos',
+              errors: [{ field: 'clinic_id', message: 'Obligatorio' }],
+            },
+            { status: 422 },
+          ),
+        ),
+      );
+      const { client } = createClient();
+
+      const failure: unknown = await client
+        .getBinary('/api/v1/things/1/file', { accept: 'application/pdf' })
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(ApiError);
+      expect(failure).toMatchObject({
+        status: 422,
+        code: 'validation_error',
+        fieldErrors: [{ field: 'clinic_id', message: 'Obligatorio' }],
+        isRetryable: false,
+      });
+    });
+
+    it('classifies a server error without a JSON body as retryable', async () => {
+      server.use(http.get(FILE_URL, () => new HttpResponse('Bad Gateway', { status: 502 })));
+      const { client } = createClient();
+
+      await expect(
+        client.getBinary('/api/v1/things/1/file', { accept: 'application/pdf' }),
+      ).rejects.toMatchObject({ status: 502, code: 'unknown_error', isRetryable: true });
+    });
+
+    it('renews the token once after a 401 and repeats the request', async () => {
+      const authorizations: (string | null)[] = [];
+      server.use(
+        http.get(FILE_URL, ({ request }) => {
+          authorizations.push(request.headers.get('authorization'));
+          return authorizations.length === 1
+            ? HttpResponse.json(
+                { code: 'token_expired', message: 'Token vencido' },
+                { status: 401 },
+              )
+            : pdfResponse();
+        }),
+      );
+      const { client, getAccessToken, onSessionExpired } = createClient();
+      getAccessToken.mockResolvedValueOnce('stale-token').mockResolvedValueOnce('fresh-token');
+
+      const result = await client.getBinary('/api/v1/things/1/file', { accept: 'application/pdf' });
+
+      expect(result.blob.size).toBe(PDF_BYTES.length);
+      expect(authorizations).toEqual(['Bearer stale-token', 'Bearer fresh-token']);
+      expect(getAccessToken).toHaveBeenNthCalledWith(2, { cacheMode: 'off' });
+      expect(onSessionExpired).not.toHaveBeenCalled();
+    });
+
+    it('ends the session when the request is rejected again after renewing the token', async () => {
+      server.use(
+        http.get(FILE_URL, () =>
+          HttpResponse.json({ code: 'token_expired', message: 'Token vencido' }, { status: 401 }),
+        ),
+      );
+      const { client, onSessionExpired } = createClient();
+
+      await expect(
+        client.getBinary('/api/v1/things/1/file', { accept: 'application/pdf' }),
+      ).rejects.toBeInstanceOf(SessionExpiredError);
+      expect(onSessionExpired).toHaveBeenCalledOnce();
+    });
+
+    it('rejects a network failure as a network ApiError', async () => {
+      server.use(http.get(FILE_URL, () => HttpResponse.error()));
+      const { client } = createClient();
+
+      await expect(
+        client.getBinary('/api/v1/things/1/file', { accept: 'application/pdf' }),
+      ).rejects.toMatchObject({ kind: 'network', isRetryable: true });
+    });
+
+    it('gives up when its own time limit runs out, body included', async () => {
+      vi.useFakeTimers();
+      server.use(http.get(FILE_URL, () => new Promise<Response>(() => undefined)));
+      const { client } = createClient();
+      const outcome = client
+        .getBinary('/api/v1/things/1/file', { accept: 'application/pdf', timeoutMs: 5_000 })
+        .catch((error: unknown) => error);
+
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(await outcome).toMatchObject({ kind: 'timeout' });
+    });
+
+    it('rejects with an AbortError when the caller cancels', async () => {
+      server.use(http.get(FILE_URL, () => new Promise<Response>(() => undefined)));
+      const { client } = createClient();
+      const controller = new AbortController();
+      const outcome = client.getBinary('/api/v1/things/1/file', {
+        accept: 'application/pdf',
+        signal: controller.signal,
+      });
+      const assertion = expect(outcome).rejects.toMatchObject({ name: 'AbortError' });
+
+      controller.abort();
+
+      await assertion;
+    });
+  });
 });
 
 describe('createAnonymousHttpClient', () => {

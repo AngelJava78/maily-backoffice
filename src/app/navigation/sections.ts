@@ -40,6 +40,15 @@ export const sections: readonly SectionDefinition[] = [
     resource: 'subscriptions',
     icon: 'subscriptions',
   },
+  // «Revisión de cédulas» (feature 029, FR-001): listed for whoever has `staff_reviews:read`, after
+  // Suscripciones and before «Salud de servicios» (contracts/app-routes.md).
+  {
+    id: 'license-reviews',
+    path: '/license-reviews',
+    labelKey: 'licenseReviews',
+    resource: 'staff_reviews',
+    icon: 'licenseReviews',
+  },
   // «Salud de servicios» (feature 016, FR-003): listed for whoever has `health:read`, after
   // Suscripciones and before the Token tool, which stays last.
   { id: 'health', path: '/health', labelKey: 'health', resource: 'health', icon: 'health' },

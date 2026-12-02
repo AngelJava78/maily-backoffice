@@ -287,4 +287,7 @@ export default defineConfig(
   // capabilities, the refresh interval and the build of the Backoffice reach its screens from the
   // application (research D1 of 016).
   forbidAuthImports('health', 'research D1 of 016'),
+  // And for `license-reviews` (feature 029): `auth` only reads the type of its capabilities, and the
+  // capabilities reach its screens from the application (research D1 of 029).
+  forbidAuthImports('license-reviews', 'research D1 of 029'),
 );

@@ -28,6 +28,7 @@ function targets(): DirectCheckTarget[] {
   return directCheckTargets({
     subscriptions,
     users,
+    clinics: null,
     healthServices: [
       {
         code: 'mailysoft-pacientes',

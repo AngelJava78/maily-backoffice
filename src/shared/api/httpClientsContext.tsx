@@ -19,6 +19,12 @@ export interface HttpClients {
    */
   readonly subscriptions: HttpClient;
   /**
+   * The client of mailySoft-clinicas (`VITE_CLINICS_API_URL`), for «Revisión de cédulas» (feature
+   * 029, research D2), or `null` when the environment does not configure it: the section then says
+   * it is not available and asks nothing.
+   */
+  readonly clinics: HttpClient | null;
+  /**
    * Anonymous clients of other services configured when the application is built (feature 016),
    * only for their public routes of health: they never receive the token.
    */

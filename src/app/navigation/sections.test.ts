@@ -46,8 +46,9 @@ describe('getVisibleSections', () => {
   // The registry lists only the sections that exist (FR-009): each feature adds its own. The order
   // (FR-002 of feature 014) is Panel, Módulos, Roles y Permisos, Usuarios, Suscripciones, Token,
   // until Clínicas becomes a section of its own (inserted after Suscripciones to reach the final
-  // order the feature documents); «Salud de servicios» (FR-003 of 016) goes right before Token.
-  it('registers modules (feature 013), then roles (014), users (002), subscriptions (003), health (016) and the Token tool (005)', () => {
+  // order the feature documents); «Salud de servicios» (FR-003 of 016) goes right before Token, and
+  // «Revisión de cédulas» (029, contracts/app-routes.md) after Suscripciones and before Salud.
+  it('registers modules (feature 013), then roles (014), users (002), subscriptions (003), license reviews (029), health (016) and the Token tool (005)', () => {
     expect(sections).toEqual([
       {
         id: 'modules',
@@ -64,6 +65,13 @@ describe('getVisibleSections', () => {
         labelKey: 'subscriptions',
         resource: 'subscriptions',
         icon: 'subscriptions',
+      },
+      {
+        id: 'license-reviews',
+        path: '/license-reviews',
+        labelKey: 'licenseReviews',
+        resource: 'staff_reviews',
+        icon: 'licenseReviews',
       },
       { id: 'health', path: '/health', labelKey: 'health', resource: 'health', icon: 'health' },
       {
@@ -108,5 +116,20 @@ describe('getVisibleSections', () => {
         sections,
       ).map((section) => section.id),
     ).toEqual(['subscriptions', 'health', 'token']);
+  });
+
+  it('shows «Revisión de cédulas» only to someone who can read the license reviews (FR-001 of 029)', () => {
+    expect(
+      getVisibleSections(accessWith('staff_reviews:read'), sections).map((section) => section.id),
+    ).toEqual(['license-reviews']);
+    expect(
+      getVisibleSections(accessWith('staff_reviews:write', 'staff_reviews:delete'), sections),
+    ).toEqual([]);
+    expect(
+      getVisibleSections(
+        accessWith('subscriptions:read', 'staff_reviews:read', 'health:read'),
+        sections,
+      ).map((section) => section.id),
+    ).toEqual(['subscriptions', 'license-reviews', 'health']);
   });
 });

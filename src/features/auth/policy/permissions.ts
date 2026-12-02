@@ -3,7 +3,8 @@
  * the Token tool of feature 005 (`token:read`), Módulos (feature 013, `modules:read`), Roles y
  * permisos (feature 014, `roles:read`) — this last one the same resource feature 002 already used
  * to offer assigning a role to a user, now also its own section to administer roles and their
- * permissions — and «Salud de servicios» (feature 016, `health:read`).
+ * permissions — «Revisión de cédulas» (feature 029, `staff_reviews:read`, the system permission that
+ * mailySoft-clinicas asks for) and «Salud de servicios» (feature 016, `health:read`).
  */
 export const SECTION_RESOURCES = [
   'modules',
@@ -11,6 +12,7 @@ export const SECTION_RESOURCES = [
   'users',
   'subscriptions',
   'tenants',
+  'staff_reviews',
   'health',
   'token',
 ] as const;

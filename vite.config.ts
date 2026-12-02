@@ -25,6 +25,9 @@ export default defineConfig(({ mode }) => {
   const usersApiProxyTarget = env.USERS_API_PROXY_TARGET ?? 'http://127.0.0.1:8000';
   // The port the subscriptions API documents (its README reserves 8001 for its clinics stub).
   const subscriptionsApiProxyTarget = env.SUBSCRIPTIONS_API_PROXY_TARGET ?? 'http://127.0.0.1:8010';
+  // mailySoft-clinicas for «Revisión de cédulas» (feature 029, research D2): the port `levantar.sh
+  // clinics` uses. Through this origin it does not depend on the CORS of Clínicas in development.
+  const clinicsApiProxyTarget = env.CLINICS_API_PROXY_TARGET ?? 'http://127.0.0.1:8001';
   // Optional (feature 016, research D19): the direct check can reach mailySoft-pacientes through
   // this origin, without its CORS, only when the target is given.
   const patientsApiProxyTarget = env.PATIENTS_API_PROXY_TARGET;
@@ -56,6 +59,11 @@ export default defineConfig(({ mode }) => {
           target: subscriptionsApiProxyTarget,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/proxy\/subscriptions/, ''),
+        },
+        '/proxy/clinics': {
+          target: clinicsApiProxyTarget,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/proxy\/clinics/, ''),
         },
         ...(patientsApiProxyTarget === undefined || patientsApiProxyTarget === ''
           ? {}

@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowLeft,
+  BadgeCheck,
   Ban,
   Blocks,
   Building2,
@@ -77,6 +78,8 @@ export const iconRegistry = {
   // from the status icons above (research D6).
   included: Check,
   'not-included': X,
+  // «Revisión de cédulas» (feature 029): the entry of the navigation.
+  licenseReviews: BadgeCheck,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconRegistry;
