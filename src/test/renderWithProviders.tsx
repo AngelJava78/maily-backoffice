@@ -24,11 +24,12 @@ import { ThemeModeProvider } from '@/app/providers/ThemeModeProvider';
 import { accessKeys } from '@/features/auth/hooks/accessKeys';
 import { SessionProvider } from '@/features/auth/hooks/sessionContext';
 import type { AccessDecision, OperatorAccess } from '@/features/auth/policy/types';
-import { createHttpClient, type GetAccessToken } from '@/shared/api/httpClient';
+import { createHttpClient, type GetAccessToken, type HttpClient } from '@/shared/api/httpClient';
 import { HttpClientsContext, type NamedHttpClient } from '@/shared/api/httpClientsContext';
 import { NotificationsProvider } from '@/shared/ui/Notifications';
 
 import { auth0User, createAuth0Double, type Auth0Double, type Auth0State } from './auth0Double';
+import { CLINICS_API_BASE_URL } from './handlers/licenseReviews/baseUrl';
 import { SUBSCRIPTIONS_API_BASE_URL } from './handlers/subscriptionsCatalog/baseUrl';
 import { USERS_API_BASE_URL } from './handlers/usersService';
 
@@ -52,6 +53,11 @@ export interface HarnessOptions {
   readonly getAccessToken?: GetAccessToken;
   /** The services of the direct check of feature 016 besides the two fixed ones; none by default. */
   readonly healthServices?: readonly NamedHttpClient[];
+  /**
+   * The client of mailySoft-clinicas (feature 029): one with the token of the tests at
+   * `CLINICS_API_BASE_URL` by default; `null` stands for an environment that does not configure it.
+   */
+  readonly clinics?: HttpClient | null;
 }
 
 /** A value that a test can change while the tree is mounted, read with `useSyncExternalStore`. */
@@ -97,6 +103,10 @@ function createHarness(options: HarnessOptions) {
       getAccessToken,
       onSessionExpired,
     }),
+    clinics:
+      options.clinics === undefined
+        ? createHttpClient({ baseUrl: CLINICS_API_BASE_URL, getAccessToken, onSessionExpired })
+        : options.clinics,
     healthServices: options.healthServices ?? [],
   };
 

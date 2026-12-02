@@ -21,6 +21,7 @@ function clients(): HttpClients {
   return {
     users: createUsersClient().client,
     subscriptions: createSubscriptionsClient().client,
+    clinics: null,
     healthServices: [],
   };
 }

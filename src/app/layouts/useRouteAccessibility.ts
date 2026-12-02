@@ -42,6 +42,7 @@ const routeHandleSchema = z.object({
     'healthComponentCreate',
     'healthComponentDetail',
     'healthComponentEdit',
+    'licenseReviews',
     'token',
   ]),
 });

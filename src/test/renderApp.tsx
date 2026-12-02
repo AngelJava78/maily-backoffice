@@ -12,6 +12,7 @@ import { ThemeModeProvider } from '@/app/providers/ThemeModeProvider';
 import { appRoutes } from '@/app/router/routes';
 import { NotificationsProvider } from '@/shared/ui/Notifications';
 
+import { CLINICS_API_BASE_URL } from './handlers/licenseReviews/baseUrl';
 import { SUBSCRIPTIONS_API_BASE_URL } from './handlers/subscriptionsCatalog/baseUrl';
 import { USERS_API_BASE_URL } from './handlers/usersService';
 
@@ -20,7 +21,8 @@ const defaultEnv: AppEnv = {
   VITE_AUTH0_CLIENT_ID: 'client-id',
   VITE_AUTH0_AUDIENCE: 'https://mailysoft-apis',
   VITE_USERS_API_URL: USERS_API_BASE_URL,
-  VITE_CLINICS_API_URL: undefined,
+  // Feature 029: a test of a missing configuration overrides it with `undefined`.
+  VITE_CLINICS_API_URL: CLINICS_API_BASE_URL,
   VITE_SUBSCRIPTIONS_API_URL: SUBSCRIPTIONS_API_BASE_URL,
   VITE_DASHBOARD_REFRESH_MINUTES: 5,
   VITE_MAILYSOFT_APP_URL: undefined,

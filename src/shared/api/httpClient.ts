@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { ApiError, SessionExpiredError } from './ApiError';
 import { runWithTimeout } from './timeout';
@@ -68,6 +68,28 @@ export interface HttpClient {
    * cancellation still reject as in `request`. Only the direct check uses it (ESLint keeps it so).
    */
   probe: (path: string, options?: ProbeOptions) => Promise<ProbeResult>;
+  /**
+   * A `GET` for a file the service hands over, such as the certificate of a person (feature 029,
+   * research D3): the same token, renewal on a 401, time limit and errors as `request`, but the
+   * body of a successful answer is the file, whose media type must be the one asked for.
+   */
+  getBinary: (path: string, options: BinaryOptions) => Promise<BinaryResult>;
+}
+
+export interface BinaryOptions {
+  /** The media type asked for (`Accept`) and required of the answer, such as `application/pdf`. */
+  readonly accept: string;
+  readonly query?: RequestOptions<z.ZodType>['query'];
+  readonly signal?: AbortSignal;
+  /** Time limit of this request, body included, instead of the one of the client. */
+  readonly timeoutMs?: number;
+}
+
+/** A file as the service sent it; the caller decides what it may do with it. */
+export interface BinaryResult {
+  readonly blob: Blob;
+  /** The `Content-Type` of the answer, already checked against `accept`. */
+  readonly contentType: string;
 }
 
 export interface HttpClientConfig {
@@ -93,10 +115,30 @@ interface Session {
   readonly onSessionExpired: () => void;
 }
 
+/** What was read of an answer: its text, or the file of a successful `getBinary`. */
+type Payload =
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'file'; readonly blob: Blob; readonly contentType: string | null };
+
 interface RawResponse {
   readonly status: number;
-  readonly text: string;
+  readonly payload: Payload;
 }
+
+/** Reads the body of an answer, inside the time limit of the request. */
+type ReadBody = (response: Response) => Promise<Payload>;
+
+const readText: ReadBody = async (response) => ({ kind: 'text', text: await response.text() });
+
+/** A successful answer is the file; an error keeps its text, which carries the JSON of the service. */
+const readFile: ReadBody = async (response) =>
+  response.ok
+    ? {
+        kind: 'file',
+        blob: await response.blob(),
+        contentType: response.headers.get('content-type'),
+      }
+    : readText(response);
 
 /** What `exchange` needs of a request. */
 interface Exchange {
@@ -106,6 +148,22 @@ interface Exchange {
   readonly timeoutMs: number;
   readonly token: string | null;
   readonly anonymous: boolean;
+  /** The `Accept` header: JSON unless a file is asked for. */
+  readonly accept: string;
+}
+
+/** What `perform` needs of a request: its URL is already built. */
+type PerformOptions = Omit<Exchange, 'token' | 'timeoutMs'> & { readonly timeoutMs?: number };
+
+/** The media type of a `Content-Type`, without parameters and in lower case. */
+function mediaTypeOf(contentType: string): string {
+  return (contentType.split(';', 1)[0] ?? '').trim().toLowerCase();
+}
+
+/** The `Content-Type` of a file must be the media type asked for (constitution II). */
+function contentTypeSchema(accept: string) {
+  const expected = mediaTypeOf(accept);
+  return z.string().refine((contentType) => mediaTypeOf(contentType) === expected);
 }
 
 function hasName(value: unknown, name: string): boolean {
@@ -126,6 +184,11 @@ function parseJson(text: string): unknown {
   } catch {
     return undefined;
   }
+}
+
+/** The JSON body of what was read, or `undefined` for a file. */
+function bodyOf(payload: Payload): unknown {
+  return payload.kind === 'text' ? parseJson(payload.text) : undefined;
 }
 
 /** Thrown when work that cannot be cancelled is given up, to tell it from the work failing. */
@@ -229,8 +292,8 @@ function buildClient(
     }
   }
 
-  async function exchange(url: URL, request: Exchange): Promise<RawResponse> {
-    const headers = new Headers({ Accept: 'application/json' });
+  async function exchange(url: URL, request: Exchange, read: ReadBody): Promise<RawResponse> {
+    const headers = new Headers({ Accept: request.accept });
     if (request.token !== null) {
       headers.set('Authorization', `Bearer ${request.token}`);
     }
@@ -248,30 +311,24 @@ function buildClient(
           // An anonymous request carries no credential of the browser either (FR-076 of 016).
           ...(request.anonymous ? { credentials: 'omit' as const } : {}),
         });
-        return { status: response.status, text: await response.text() };
+        return { status: response.status, payload: await read(response) };
       });
     } catch (error) {
       throw toTransportError(error, request.signal);
     }
   }
 
-  async function request<TSchema extends z.ZodType>(
-    options: RequestOptions<TSchema>,
-  ): Promise<z.output<TSchema>> {
-    const url = buildUrl(options.path, options.query);
+  /**
+   * Sends a request with the token of the session when it goes to the configured host, renews the
+   * token once on a 401 and ends the session if the request is refused again. Whatever the status
+   * of the answer, it is returned: the caller decides what is an error.
+   */
+  async function perform(url: URL, options: PerformOptions, read: ReadBody): Promise<RawResponse> {
     const limitMs = options.timeoutMs ?? timeoutMs;
-    const anonymous = options.anonymous === true || session === null;
     // The token goes to the configured host only, never to an address that merely was asked for.
-    const active = !anonymous && url.origin === base.origin ? session : null;
+    const active = !options.anonymous && url.origin === base.origin ? session : null;
     const send = (token: string | null): Promise<RawResponse> =>
-      exchange(url, {
-        method: options.method ?? 'GET',
-        body: options.body,
-        signal: options.signal,
-        timeoutMs: limitMs,
-        token,
-        anonymous,
-      });
+      exchange(url, { ...options, timeoutMs: limitMs, token }, read);
 
     let response = await send(
       active === null ? null : await acquireToken(active, options.signal, limitMs),
@@ -283,16 +340,34 @@ function buildClient(
       if (response.status === 401) {
         active.onSessionExpired();
         throw new SessionExpiredError({
-          cause: ApiError.fromResponse(response.status, parseJson(response.text)),
+          cause: ApiError.fromResponse(response.status, bodyOf(response.payload)),
         });
       }
     }
+    return response;
+  }
+
+  async function request<TSchema extends z.ZodType>(
+    options: RequestOptions<TSchema>,
+  ): Promise<z.output<TSchema>> {
+    const response = await perform(
+      buildUrl(options.path, options.query),
+      {
+        method: options.method ?? 'GET',
+        body: options.body,
+        signal: options.signal,
+        timeoutMs: options.timeoutMs,
+        anonymous: options.anonymous === true || session === null,
+        accept: 'application/json',
+      },
+      readText,
+    );
 
     if (response.status < 200 || response.status >= 300) {
-      throw ApiError.fromResponse(response.status, parseJson(response.text));
+      throw ApiError.fromResponse(response.status, bodyOf(response.payload));
     }
 
-    const parsed = options.schema.safeParse(parseJson(response.text));
+    const parsed = options.schema.safeParse(bodyOf(response.payload));
     if (!parsed.success) {
       throw ApiError.contract(
         response.status,
@@ -302,21 +377,50 @@ function buildClient(
     return parsed.data;
   }
 
+  async function getBinary(path: string, options: BinaryOptions): Promise<BinaryResult> {
+    const { status, payload } = await perform(
+      buildUrl(path, options.query),
+      {
+        method: 'GET',
+        signal: options.signal,
+        timeoutMs: options.timeoutMs,
+        anonymous: session === null,
+        accept: options.accept,
+      },
+      readFile,
+    );
+    // `readFile` keeps the text of every answer that is not a 2xx: that is the error of the service.
+    if (payload.kind === 'text') {
+      throw ApiError.fromResponse(status, bodyOf(payload));
+    }
+    const contentType = contentTypeSchema(options.accept).safeParse(payload.contentType);
+    if (!contentType.success) {
+      throw ApiError.contract(status, `The file is not of the media type ${options.accept}`);
+    }
+    return { blob: payload.blob, contentType: contentType.data };
+  }
+
   async function probe(path: string, options: ProbeOptions = {}): Promise<ProbeResult> {
-    const response = await exchange(buildUrl(path, undefined), {
-      method: 'GET',
-      signal: options.signal,
-      timeoutMs: options.timeoutMs ?? timeoutMs,
-      token: null,
-      anonymous: true,
-    });
-    return { status: response.status, body: parseJson(response.text) };
+    const response = await exchange(
+      buildUrl(path, undefined),
+      {
+        method: 'GET',
+        signal: options.signal,
+        timeoutMs: options.timeoutMs ?? timeoutMs,
+        token: null,
+        anonymous: true,
+        accept: 'application/json',
+      },
+      readText,
+    );
+    return { status: response.status, body: bodyOf(response.payload) };
   }
 
   return {
     request,
     get: (path, options) => request({ ...options, path, method: 'GET' }),
     probe,
+    getBinary,
   };
 }
 

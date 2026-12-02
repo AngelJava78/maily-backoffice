@@ -17,6 +17,7 @@ export { useReloadOnBfcacheRestore } from './hooks/useReloadOnBfcacheRestore';
 export { useSessionExpiry } from './hooks/useSessionExpiry';
 export { can, hasAnythingToSee, SECTION_RESOURCES } from './policy/permissions';
 export { getHealthCapabilities } from './policy/healthCapabilities';
+export { getLicenseReviewCapabilities } from './policy/licenseReviewCapabilities';
 export { getModuleCapabilities } from './policy/moduleCapabilities';
 export { getRoleCapabilities } from './policy/roleCapabilities';
 export { getSubscriptionCapabilities } from './policy/subscriptionCapabilities';

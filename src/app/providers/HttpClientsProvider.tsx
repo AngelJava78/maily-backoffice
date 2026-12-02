@@ -52,6 +52,15 @@ export function HttpClientsProvider({
         getAccessToken,
         onSessionExpired,
       }),
+      // Optional: only «Revisión de cédulas» (feature 029) uses it, and says so when it is missing.
+      clinics:
+        env.VITE_CLINICS_API_URL === undefined
+          ? null
+          : createHttpClient({
+              baseUrl: env.VITE_CLINICS_API_URL,
+              getAccessToken,
+              onSessionExpired,
+            }),
       // Without the token: only the direct check of feature 016 asks them (research D4).
       healthServices: env.VITE_HEALTH_DIRECT_SERVICES.map(({ code, name, url }) => ({
         code,
@@ -62,6 +71,7 @@ export function HttpClientsProvider({
   }, [
     env.VITE_USERS_API_URL,
     env.VITE_SUBSCRIPTIONS_API_URL,
+    env.VITE_CLINICS_API_URL,
     env.VITE_HEALTH_DIRECT_SERVICES,
     getAccessTokenSilently,
     expireSession,

@@ -18,6 +18,10 @@
 //    lazy. It is recognised by paths that only that layer has as literals.
 // 7. Fails when the build has lazy chunks but none of them contains those paths, which means they
 //    changed and guard 6 no longer protects.
+// 8. Fails when that entry-route JS contains the API layer of «Revisión de cédulas» (feature 029,
+//    research D15): the inbox and the review are lazy. It is recognised by a path only that layer has.
+// 9. Fails when the build has lazy chunks but none of them contains that path (guard 8 would no
+//    longer protect).
 // No dependencies.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,6 +31,7 @@ const BUDGET_BYTES = 320 * 1024;
 const DATA_GRID_MARKERS = ['data-rowindex', 'data-colindex'];
 const TOKEN_TOOL_MARKERS = ['TokenRequestError'];
 const HEALTH_MARKERS = ['/api/v1/monitored-components', '/health/status'];
+const LICENSE_REVIEW_MARKERS = ['/api/v1/professional-reviews/pending'];
 const distDir = 'dist';
 const indexPath = join(distDir, 'index.html');
 
@@ -111,6 +116,15 @@ for (const row of rows) {
       failed = true;
     }
   }
+  for (const marker of LICENSE_REVIEW_MARKERS) {
+    if (row.content.includes(marker)) {
+      console.error(
+        `${row.file} (entry route) contains "${marker}": the API layer of «Revisión de cédulas» ` +
+          'must be loaded lazily (research D15 of 029).',
+      );
+      failed = true;
+    }
+  }
 }
 
 const assetsDir = join(distDir, 'assets');
@@ -152,6 +166,17 @@ if (lazyChunks.length > 0 && !healthInLazyChunks) {
   console.error(
     `The build has lazy chunks but not all of ${HEALTH_MARKERS.join(', ')} appear in them: ` +
       'review HEALTH_MARKERS in scripts/check-entry-size.mjs (research D20 of 016).',
+  );
+  failed = true;
+}
+
+const licenseReviewsInLazyChunks = LICENSE_REVIEW_MARKERS.every((marker) =>
+  lazyChunks.some((content) => content.includes(marker)),
+);
+if (lazyChunks.length > 0 && !licenseReviewsInLazyChunks) {
+  console.error(
+    `The build has lazy chunks but not all of ${LICENSE_REVIEW_MARKERS.join(', ')} appear in them: ` +
+      'review LICENSE_REVIEW_MARKERS in scripts/check-entry-size.mjs (research D15 of 029).',
   );
   failed = true;
 }

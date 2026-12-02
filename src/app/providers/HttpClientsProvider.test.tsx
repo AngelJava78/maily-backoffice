@@ -11,6 +11,7 @@ import { useSessionNotice } from '@/features/auth/hooks/sessionContext';
 import { SessionExpiredError } from '@/shared/api/ApiError';
 import { useHttpClients } from '@/shared/api/httpClientsContext';
 import { createAuth0Double } from '@/test/auth0Double';
+import { CLINICS_API_BASE_URL } from '@/test/handlers/licenseReviews/baseUrl';
 import { SUBSCRIPTIONS_API_BASE_URL } from '@/test/handlers/subscriptionsCatalog/baseUrl';
 import { USERS_API_BASE_URL } from '@/test/handlers/usersService';
 import { server } from '@/test/server';
@@ -33,7 +34,7 @@ const env: AppEnv = {
 
 const pingSchema = z.object({ ok: z.boolean() });
 
-function setup() {
+function setup(overrides: Partial<AppEnv> = {}) {
   const auth0 = createAuth0Double({ isAuthenticated: true });
   const queryClient = new QueryClient();
   function Wrapper({ children }: { readonly children: ReactNode }) {
@@ -41,7 +42,7 @@ function setup() {
       <Auth0Context.Provider value={auth0}>
         <QueryClientProvider client={queryClient}>
           <SessionProvider>
-            <HttpClientsProvider env={env}>{children}</HttpClientsProvider>
+            <HttpClientsProvider env={{ ...env, ...overrides }}>{children}</HttpClientsProvider>
           </SessionProvider>
         </QueryClientProvider>
       </Auth0Context.Provider>
@@ -50,8 +51,8 @@ function setup() {
   const { result } = renderHook(() => ({ clients: useHttpClients(), notice: useSessionNotice() }), {
     wrapper: Wrapper,
   });
-  const { users, subscriptions } = result.current.clients;
-  return { users, subscriptions, result, mocks: auth0.mocks };
+  const { users, subscriptions, clinics } = result.current.clients;
+  return { users, subscriptions, clinics, result, mocks: auth0.mocks };
 }
 
 describe('HttpClientsProvider', () => {
@@ -169,6 +170,31 @@ describe('HttpClientsProvider', () => {
 
     expect(mocks.logout).not.toHaveBeenCalled();
     expect(result.current.notice).toBeUndefined();
+  });
+});
+
+describe('HttpClientsProvider and mailySoft-clinicas (feature 029, research D2)', () => {
+  it('has no client of mailySoft-clinicas when VITE_CLINICS_API_URL is not set', () => {
+    const { clinics } = setup();
+
+    expect(clinics).toBeNull();
+  });
+
+  it('sends the access token of the session to mailySoft-clinicas when it is set', async () => {
+    let authorization: string | null = null;
+    server.use(
+      http.get(`${CLINICS_API_BASE_URL}/api/v1/ping`, ({ request }) => {
+        authorization = request.headers.get('authorization');
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+    const { clinics, mocks } = setup({ VITE_CLINICS_API_URL: CLINICS_API_BASE_URL });
+    mocks.getAccessTokenSilently.mockResolvedValue('the-access-token');
+
+    await expect(clinics?.get('/api/v1/ping', { schema: pingSchema })).resolves.toEqual({
+      ok: true,
+    });
+    expect(authorization).toBe('Bearer the-access-token');
   });
 });
 

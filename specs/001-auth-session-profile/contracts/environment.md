@@ -14,7 +14,7 @@ Toda la configuración viaja en variables `VITE_*` (públicas: nunca contienen s
 | `VITE_USERS_API_URL` | Sí | `/proxy/users` | Ruta que empieza con `/` o URL `http(s)`; en builds de producción una URL absoluta DEBE ser `https`. Sin `/` final. |
 | `VITE_SUBSCRIPTIONS_API_URL` | Sí (feature 003) | `/proxy/subscriptions` | Igual que la anterior. |
 | `VITE_DASHBOARD_REFRESH_MINUTES` | No (feature 007) | `10` | Entero de 1 a 60 (minutos), escrito solo con dígitos; ausente o vacía vale 5. Se fija al compilar. Detalle en [specs/007-dashboard/contracts/environment.md](../../007-dashboard/contracts/environment.md). |
-| `VITE_CLINICS_API_URL` | No (feature 004) | `http://127.0.0.1:8001` | Igual que la anterior. |
+| `VITE_CLINICS_API_URL` | No (features 004 y 029) | `/proxy/clinics` | Igual que la anterior. Sin ella, «Revisión de cédulas» (029) dice que no está disponible y no consulta nada. Detalle en [specs/029-license-reviews/contracts/environment.md](../../029-license-reviews/contracts/environment.md). |
 | `VITE_HEALTH_REFRESH_SECONDS` | No (feature 016) | `10` | Entero de 10 a 300 (segundos), escrito solo con dígitos; ausente o vacía vale 300 (5 minutos). Se fija al compilar. Detalle en [specs/016-health-dashboard/contracts/environment.md](../../016-health-dashboard/contracts/environment.md). |
 | `VITE_HEALTH_DIRECT_SERVICES` | No (feature 016) | `[{"code":"mailysoft-pacientes","name":"mailySoft-pacientes","url":"https://pacientes.maily.example"}]` | Lista JSON de hasta 20 `{ code, name, url }` para la comprobación directa; ausente, vacía o `[]` vale `[]`. Se fija al compilar. Detalle en [specs/016-health-dashboard/contracts/environment.md](../../016-health-dashboard/contracts/environment.md). |
 
@@ -24,6 +24,7 @@ Variables solo de desarrollo, leídas por `vite.config.ts` (sin prefijo `VITE_`,
 |---|---|---|
 | `USERS_API_PROXY_TARGET` | `http://127.0.0.1:8000` | Destino del proxy `/proxy/users` en `npm run dev`. |
 | `SUBSCRIPTIONS_API_PROXY_TARGET` | `http://127.0.0.1:8010` | Destino del proxy `/proxy/subscriptions` en `npm run dev` (feature 003; el puerto que documenta la API). |
+| `CLINICS_API_PROXY_TARGET` | `http://127.0.0.1:8003` | Destino del proxy `/proxy/clinics` en `npm run dev` (feature 029; el puerto de Clínicas en la tabla de puertos del equipo). |
 
 ## `.env.example` (contenido previsto)
 
@@ -35,10 +36,11 @@ VITE_USERS_API_URL=/proxy/users
 VITE_SUBSCRIPTIONS_API_URL=/proxy/subscriptions
 # Minutos entre actualizaciones del Panel (1 a 60; 5 si no se define). Se fija al compilar.
 # VITE_DASHBOARD_REFRESH_MINUTES=5
-# VITE_CLINICS_API_URL=
+VITE_CLINICS_API_URL=/proxy/clinics
 # Solo desarrollo (las lee vite.config.ts):
 # USERS_API_PROXY_TARGET=http://127.0.0.1:8000
 # SUBSCRIPTIONS_API_PROXY_TARGET=http://127.0.0.1:8010
+# CLINICS_API_PROXY_TARGET=http://127.0.0.1:8003
 ```
 
 ## Servidor de desarrollo

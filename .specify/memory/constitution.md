@@ -214,9 +214,13 @@ autorización vive en las APIs y los tokens nunca se persisten.
   descripción y los permisos se hace en la propia pantalla de detalle, en lugar de un formulario
   compartido. Esta variante es parte normal del patrón para ese recurso y no requiere Complexity
   Tracking.
+- La revisión de cédulas profesionales no es un recurso administrado sino una cola de trabajo: un
+  listado con paginación de servidor, la revisión de cada persona en un diálogo sobre ese listado y
+  acciones con confirmación (verificar, rechazar con motivo y retirar), sin alta, edición ni
+  eliminación del recurso. Este patrón es el normal para la cola y no requiere Complexity Tracking.
 - Las acciones destructivas o de alto impacto (eliminar cualquier recurso, cambiar el role de
-  sistema de un usuario, asignar o cambiar el owner de una clínica) DEBEN pedir confirmación
-  explícita que nombre el recurso afectado.
+  sistema de un usuario, asignar o cambiar el owner de una clínica, verificar, rechazar o retirar la
+  revisión de una cédula) DEBEN pedir confirmación explícita que nombre el recurso afectado.
 - La accesibilidad DEBE cumplir WCAG 2.1 AA: HTML semántico, etiquetas asociadas a cada control,
   operación completa por teclado, gestión de foco en diálogos y cambios de ruta, y contraste
   suficiente. `eslint-plugin-jsx-a11y` DEBE estar activo y las pantallas principales DEBEN pasar
@@ -275,6 +279,12 @@ probar comportamiento y no implementación las mantiene útiles ante cambios de 
   el navegador consulta sin credencial solo las rutas públicas de salud (`/health/live` y
   `/health/ready`) de los servicios cuya URL base está configurada, nunca las direcciones del
   registro.
+- Incluye también la revisión de las cédulas profesionales que hace Soporte de Maily con los
+  permisos de sistema `staff_reviews`: la bandeja de mailySoft-clinicas con las personas que
+  subieron su constancia de situación profesional y tienen cédulas pendientes de revisión de Maily,
+  ver esa constancia dentro del Backoffice (sin guardarla ni ofrecer un enlace para descargarla o
+  reenviarla) y verificar, rechazar con motivo o retirar las revisiones de Maily. No incluye la
+  revisión que hacen las organizaciones ni editar los datos profesionales de una persona.
 - "Administrar" significa Listar, Mostrar, Crear, Modificar y Eliminar.
 - El repositorio contiene solo el frontend, como proyecto único en la raíz (sin monorepo). Los
   backends viven fuera y solo se simulan con MSW en las pruebas.
@@ -283,7 +293,8 @@ probar comportamiento y no implementación las mantiene útiles ante cambios de 
   suscripciones `http://127.0.0.1:8002/api/v1/suscriptions`. Roles y permisos se sirven desde la
   misma API de usuarios, y la salud de los servicios, su registro de componentes y el estado
   público, desde maily-system-api (la API de suscripciones y del Panel): no agregan un backend
-  nuevo.
+  nuevo. La revisión de cédulas se sirve desde la API de clínicas (en desarrollo, por el proxy
+  `/proxy/clinics`).
 
 ### Stack obligatorio
 
@@ -366,4 +377,4 @@ probar comportamiento y no implementación las mantiene útiles ante cambios de 
   trimestre o tras cada release mayor.
 - La guía operativa de desarrollo vive en `README.md` y en `specs/<feature>/quickstart.md`.
 
-**Version**: 1.8.0 | **Ratified**: 2026-10-17 | **Last Amended**: 2026-11-03
+**Version**: 1.9.0 | **Ratified**: 2026-10-17 | **Last Amended**: 2026-12-01

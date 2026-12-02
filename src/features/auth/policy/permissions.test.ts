@@ -17,13 +17,14 @@ function accessWith(...permissions: string[]) {
 }
 
 describe('SECTION_RESOURCES', () => {
-  it('lists modules (013), roles (014), the four sections, the health page (016) and the token tool (002/003/004, 005)', () => {
+  it('lists modules (013), roles (014), the four sections, the license reviews (029), the health page (016) and the token tool (002/003/004, 005)', () => {
     expect([...SECTION_RESOURCES]).toEqual([
       'modules',
       'roles',
       'users',
       'subscriptions',
       'tenants',
+      'staff_reviews',
       'health',
       'token',
     ]);
@@ -95,6 +96,7 @@ describe('hasAnythingToSee', () => {
     'tenants:read',
     'token:read',
     'roles:read',
+    'staff_reviews:read',
     'dashboard:read',
   ])('is true with %s alone', (permission) => {
     expect(hasAnythingToSee(accessWith(permission))).toBe(true);
@@ -122,6 +124,7 @@ describe('the roles resource (features 002, 014)', () => {
       'users',
       'subscriptions',
       'tenants',
+      'staff_reviews',
       'health',
       'token',
       'dashboard',
@@ -132,6 +135,7 @@ describe('the roles resource (features 002, 014)', () => {
       'users',
       'subscriptions',
       'tenants',
+      'staff_reviews',
       'health',
       'token',
     ]);
@@ -191,6 +195,7 @@ describe('the dashboard resource (feature 007)', () => {
       'users',
       'subscriptions',
       'tenants',
+      'staff_reviews',
       'health',
       'token',
     ]);
