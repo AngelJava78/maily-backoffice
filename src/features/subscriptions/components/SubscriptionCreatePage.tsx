@@ -14,7 +14,7 @@ import { describeSubscriptionError } from '../api/subscriptionErrors';
 import { useCreateSubscription } from '../hooks/useCreateSubscription';
 import { useClinicModulesCatalog } from '../hooks/useClinicModulesCatalog';
 import { resolveModuleSelection } from '../policy/clinicModuleSelection';
-import { REQUIRED_MODULE_KEY } from '../schemas/clinicModule';
+import { REQUIRED_MODULE_KEYS } from '../schemas/clinicModule';
 import { parseSubscriptionDetailState } from '../schemas/subscriptionDetailState';
 import { subscriptionFormSchema, type SubscriptionFormValues } from '../schemas/subscriptionForm';
 import { SUBSCRIPTION_TYPE } from '../schemas/subscriptionTypeCatalog';
@@ -33,7 +33,7 @@ const EMPTY: SubscriptionFormValues = {
   annualPrice: '',
   trialDays: '0',
   selfService: true,
-  moduleKeys: new Set([REQUIRED_MODULE_KEY]),
+  moduleKeys: new Set(REQUIRED_MODULE_KEYS),
   consultingRoomsLimit: '',
   doctorsLimit: '',
   assistantsLimit: '',

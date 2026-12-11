@@ -24,5 +24,13 @@ export type ClinicModule = z.output<typeof clinicModuleSchema>;
 
 export const clinicModulesSchema = z.array(clinicModuleSchema);
 
-/** The only key with special treatment (021, Clarifications): always marked, never removable. */
-export const REQUIRED_MODULE_KEY = 'patients';
+/**
+ * The keys every plan always includes, never removable (021 for «Pacientes», 029 for «Personal»): the
+ * same rule as `ALWAYS_INCLUDED_KEYS` of the subscriptions API (`maily-system-api` 4.3.0, spec 017).
+ */
+export const REQUIRED_MODULE_KEYS: readonly string[] = ['patients', 'staff'];
+
+/** Whether `key` is one of `REQUIRED_MODULE_KEYS`. */
+export function isRequiredModule(key: string): boolean {
+  return REQUIRED_MODULE_KEYS.includes(key);
+}

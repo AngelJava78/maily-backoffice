@@ -22,6 +22,7 @@ const MODULES: ClinicModule[] = [
     sortOrder: 20,
   },
   { key: 'reminders', name: 'Recordatorios', description: 'Avisos de cita.', sortOrder: 30 },
+  { key: 'staff', name: 'Personal', description: 'Tu equipo.', sortOrder: 40 },
 ];
 
 /** A form of React Hook Form with only the modules, as the screens hold it. */
@@ -85,7 +86,15 @@ describe('ModulesField', () => {
     const patients = checkbox('Pacientes');
     expect(patients).toBeChecked();
     expect(patients).toBeDisabled();
-    expect(screen.getByText(text.alwaysIncluded)).toBeInTheDocument();
+    expect(screen.getAllByText(text.alwaysIncluded)).toHaveLength(2);
+  });
+
+  it('shows "Personal" checked and disabled, with "Siempre incluido", even if it was not saved (029)', () => {
+    setup({ moduleKeys: new Set(['patients', 'scheduling']) });
+
+    const staff = checkbox('Personal');
+    expect(staff).toBeChecked();
+    expect(staff).toBeDisabled();
   });
 
   it('shows "Pacientes" checked even when the subscription did not have it saved', () => {
@@ -107,7 +116,8 @@ describe('ModulesField', () => {
   it('shows the counter "Marcados: N de M" with the real size of the catalog', () => {
     setup({ moduleKeys: new Set(['patients', 'scheduling']) });
 
-    expect(screen.getByText(text.marked(2, 3))).toBeInTheDocument();
+    // «Pacientes», «Agenda y citas» and «Personal», which is always included (029).
+    expect(screen.getByText(text.marked(3, 4))).toBeInTheDocument();
   });
 
   it('marks and unmarks a non-required module independently, without affecting any other', async () => {
@@ -117,12 +127,12 @@ describe('ModulesField', () => {
 
     expect(checkbox('Recordatorios')).toBeChecked();
     expect(checkbox('Agenda y citas')).not.toBeChecked();
-    expect(screen.getByText(text.marked(2, 3))).toBeInTheDocument();
+    expect(screen.getByText(text.marked(3, 4))).toBeInTheDocument();
 
     await user.click(checkbox('Recordatorios'));
 
     expect(checkbox('Recordatorios')).not.toBeChecked();
-    expect(screen.getByText(text.marked(1, 3))).toBeInTheDocument();
+    expect(screen.getByText(text.marked(2, 4))).toBeInTheDocument();
   });
 
   it('does not show a "Requiere" hint for any module: there are no dependencies any more', () => {

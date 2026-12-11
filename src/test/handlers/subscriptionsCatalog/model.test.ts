@@ -170,10 +170,10 @@ describe('createCatalogModel', () => {
       expect(created.selfService).toBe(false);
     });
 
-    it('always includes "patients", whether or not it is sent in module_keys', () => {
+    it('always includes "patients" and "staff", whether or not they are sent in module_keys (029)', () => {
       expect(
         modelWith().create({ name: 'A', monthly_price: '0', ...REQUIRED_CREATE_FIELDS }).moduleKeys,
-      ).toEqual(['patients']);
+      ).toEqual(['patients', 'staff']);
       expect(
         modelWith().create({
           name: 'B',
@@ -181,7 +181,7 @@ describe('createCatalogModel', () => {
           ...REQUIRED_CREATE_FIELDS,
           module_keys: ['reports'],
         }).moduleKeys,
-      ).toEqual(expect.arrayContaining(['patients', 'reports']));
+      ).toEqual(expect.arrayContaining(['patients', 'reports', 'staff']));
     });
 
     it('refuses a module key outside the fixed catalog of nine', () => {

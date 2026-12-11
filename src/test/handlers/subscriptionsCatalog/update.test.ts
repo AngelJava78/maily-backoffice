@@ -48,7 +48,7 @@ describe('PATCH /api/v1/subscriptions/{id}', () => {
 
     expect(await update(2, { module_keys: ['reminders'] })).toMatchObject({
       status: 200,
-      body: { module_keys: ['patients', 'reminders'] },
+      body: { module_keys: ['patients', 'reminders', 'staff'] },
     });
   });
 

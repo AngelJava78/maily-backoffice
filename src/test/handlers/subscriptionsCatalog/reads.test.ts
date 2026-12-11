@@ -53,7 +53,7 @@ describe('GET /api/v1/subscriptions', () => {
       annual_price: '1000.00',
       trial_days: 0,
       self_service: false,
-      module_keys: ['patients'],
+      module_keys: ['patients', 'staff'],
       other_features: ['1 consultorio', 'Hasta 3 usuarios', 'Agenda y pacientes'],
       consulting_rooms_limit: 1,
       doctors_limit: 1,

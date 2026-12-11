@@ -11,20 +11,22 @@
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T001 [P] [US1] `src/features/subscriptions/policy/clinicModuleSelection.test.ts`: `staff` se agrega cuando el
+- [X] T001 [P] [US1] `src/features/subscriptions/policy/clinicModuleSelection.test.ts`: `staff` se agrega cuando el
   catálogo lo ofrece y no cuando no; `patients` sigue igual
-- [ ] T002 [P] [US1] `src/features/subscriptions/components/ModulesField.test.tsx`: «Pacientes» y «Personal»
+- [X] T002 [P] [US1] `src/features/subscriptions/components/ModulesField.test.tsx`: «Pacientes» y «Personal»
   marcados, deshabilitados y con «Siempre incluido»; el contador los cuenta
-- [ ] T003 [P] [US1] Pruebas de alta y edición (`SubscriptionCreatePage.test.tsx`, `SubscriptionEditPage.test.tsx` o
+- [X] T003 [P] [US1] Pruebas de alta y edición (`SubscriptionCreatePage.test.tsx`, `SubscriptionEditPage.test.tsx` o
   las de `src/app/router/subscriptions`): el alta envía `patients` y `staff`; editar un plan sin `staff` lo envía
+  (también `useCreateSubscription.test.tsx` y las pruebas del simulador `src/test/handlers/subscriptionsCatalog/`:
+  `model`, `create`, `update` y `reads`)
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] `src/features/subscriptions/schemas/clinicModule.ts`: `REQUIRED_MODULE_KEYS` e `isRequiredModule`
+- [X] T004 [US1] `src/features/subscriptions/schemas/clinicModule.ts`: `REQUIRED_MODULE_KEYS` e `isRequiredModule`
   (research D1)
-- [ ] T005 [US1] `policy/clinicModuleSelection.ts`, `components/ModulesField.tsx` y
+- [X] T005 [US1] `policy/clinicModuleSelection.ts`, `components/ModulesField.tsx` y
   `components/SubscriptionCreatePage.tsx` usan la lista
-- [ ] T006 [US1] La simulación `src/test/handlers/subscriptionsCatalog/model.ts` guarda las dos claves (como la API
+- [X] T006 [US1] La simulación `src/test/handlers/subscriptionsCatalog/model.ts` guarda las dos claves (como la API
   4.3.0) y las pruebas que armaban el formulario con `REQUIRED_MODULE_KEY` usan la lista
 
 ## Phase 2: Polish & Cross-Cutting Concerns

@@ -48,7 +48,7 @@ describe('POST /api/v1/subscriptions', () => {
       annual_price: '32000.50',
       trial_days: 0,
       self_service: false,
-      module_keys: ['patients'],
+      module_keys: ['patients', 'staff'],
       other_features: ['Hasta 3 consultorios', 'Agenda'],
       consulting_rooms_limit: 3,
       doctors_limit: 4,
@@ -74,12 +74,12 @@ describe('POST /api/v1/subscriptions', () => {
         description: null,
         trial_days: 0,
         self_service: false,
-        module_keys: ['patients'],
+        module_keys: ['patients', 'staff'],
       },
     });
   });
 
-  it('always includes "patients" in module_keys, whether or not it is sent', async () => {
+  it('always includes "patients" and "staff" in module_keys, whether or not they are sent (029)', async () => {
     setup();
 
     expect(
@@ -89,7 +89,7 @@ describe('POST /api/v1/subscriptions', () => {
         module_keys: ['reports'],
         ...REQUIRED_FIELDS,
       }),
-    ).toMatchObject({ status: 201, body: { module_keys: ['patients', 'reports'] } });
+    ).toMatchObject({ status: 201, body: { module_keys: ['patients', 'reports', 'staff'] } });
   });
 
   it('refuses a module key outside the active catalog, with its own code', async () => {
@@ -115,7 +115,7 @@ describe('POST /api/v1/subscriptions', () => {
         module_keys: ['billing'],
         ...REQUIRED_FIELDS,
       }),
-    ).toMatchObject({ status: 201, body: { module_keys: ['billing', 'patients'] } });
+    ).toMatchObject({ status: 201, body: { module_keys: ['billing', 'patients', 'staff'] } });
   });
 
   it.each([1, 2])(
