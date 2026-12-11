@@ -1,4 +1,4 @@
-import { REQUIRED_MODULE_KEY } from '@/features/subscriptions/schemas/clinicModule';
+import { REQUIRED_MODULE_KEYS } from '@/features/subscriptions/schemas/clinicModule';
 
 import type { SubscriptionDto } from '../../factories';
 
@@ -43,7 +43,7 @@ export interface CatalogSubscription {
   readonly annualPrice: string;
   readonly trialDays: number;
   readonly selfService: boolean;
-  /** Always includes `REQUIRED_MODULE_KEY` ("patients"). */
+  /** Always includes `REQUIRED_MODULE_KEYS` ("patients" and "staff"). */
   readonly moduleKeys: readonly string[];
   readonly otherFeatures: readonly string[];
   readonly consultingRoomsLimit: number;
@@ -168,7 +168,7 @@ export function catalogSubscription(
     annualPrice: '1000.00',
     trialDays: 0,
     selfService: false,
-    moduleKeys: [REQUIRED_MODULE_KEY],
+    moduleKeys: [...REQUIRED_MODULE_KEYS],
     otherFeatures: [],
     consultingRoomsLimit: 1,
     doctorsLimit: 1,
@@ -262,13 +262,14 @@ function requireClinicsLimitForType(subscriptionTypeId: number, clinicsLimit: nu
 }
 
 /**
- * The module keys a creation or an edition sends, always including `patients`, validated the way
+ * The module keys a creation or an edition sends, always including `patients` and `staff` (the
+ * subscriptions API 4.3.0, spec 017), validated the way
  * the real API does (research D9 of the Backoffice's plan; `maily-system-api/src/clinic_modules.py`):
  * every key must be a clinic module the users API recognises (here, its own literal catalog of 18).
  * No dependency between modules is validated any more (022, FR-008, FR-011).
  */
 function normalizeModuleKeys(keys: readonly string[] | undefined): string[] {
-  const requested = new Set([...(keys ?? []), REQUIRED_MODULE_KEY]);
+  const requested = new Set([...(keys ?? []), ...REQUIRED_MODULE_KEYS]);
   for (const key of requested) {
     if (!KNOWN_MODULE_KEYS.has(key)) {
       throw new CatalogError(

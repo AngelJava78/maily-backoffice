@@ -29,6 +29,23 @@ describe('resolveModuleSelection', () => {
     expect(resolveModuleSelection(new Set(), catalogWithoutPatients)).toEqual(new Set());
   });
 
+  it('adds «Personal» (staff) even if it was not selected, when the catalog has it (030)', () => {
+    const catalogWithStaff: ClinicModule[] = [
+      ...CATALOG,
+      { key: 'staff', name: 'Personal', description: null, sortOrder: 30 },
+    ];
+
+    expect(resolveModuleSelection(new Set(['scheduling']), catalogWithStaff)).toEqual(
+      new Set(['scheduling', 'patients', 'staff']),
+    );
+  });
+
+  it('does not add «Personal» when the catalog does not have it (030)', () => {
+    expect(resolveModuleSelection(new Set(['scheduling']), CATALOG)).toEqual(
+      new Set(['scheduling', 'patients']),
+    );
+  });
+
   it('is pure: it does not mutate the set it receives', () => {
     const selected = new Set(['scheduling']);
 

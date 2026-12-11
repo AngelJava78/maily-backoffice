@@ -280,8 +280,9 @@ describe('SubscriptionEditPage', { timeout: 30_000 }, () => {
       await user.click(save());
 
       await screen.findByText(/^Detalle 2:/);
+      // «Personal» is always included (030): Pro did not have it saved, so it is sent too.
       expect(catalog.requestsTo('PATCH', PATCHES)[0]?.body).toEqual({
-        module_keys: ['patients', 'reports'],
+        module_keys: ['patients', 'reports', 'staff'],
       });
     });
 
@@ -501,11 +502,11 @@ describe('SubscriptionEditPage', { timeout: 30_000 }, () => {
 
       await screen.findByText(/^Detalle 40:/);
       expect(catalog.requestsTo('PATCH', '/api/v1/subscriptions/40')[0]?.body).toEqual({
-        module_keys: ['patients'],
+        module_keys: ['patients', 'staff'],
       });
     });
 
-    it('shows Pacientes marked even when the subscription did not have it saved, and includes it on save (Assumptions)', async () => {
+    it('shows Pacientes and Personal marked even when the subscription did not have them saved, and includes them on save (Assumptions, 030)', async () => {
       const catalog = start();
       catalog.addSubscription(
         catalogSubscription({ id: 41, name: 'Sin pacientes guardado', moduleKeys: ['reports'] }),
@@ -517,12 +518,13 @@ describe('SubscriptionEditPage', { timeout: 30_000 }, () => {
       });
 
       expect(screen.getByRole('checkbox', { name: /^Pacientes/ })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: /^Personal/ })).toBeChecked();
 
       await user.click(save());
 
       await screen.findByText(/^Detalle 41:/);
       expect(catalog.requestsTo('PATCH', '/api/v1/subscriptions/41')[0]?.body).toEqual({
-        module_keys: ['patients', 'reports'],
+        module_keys: ['patients', 'reports', 'staff'],
       });
     });
 

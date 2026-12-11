@@ -7,7 +7,7 @@ import { axe } from 'vitest-axe';
 
 import { messages } from '@/shared/messages/es';
 
-import { REQUIRED_MODULE_KEY } from '../schemas/clinicModule';
+import { REQUIRED_MODULE_KEYS } from '../schemas/clinicModule';
 import {
   MAX_OTHER_FEATURES,
   subscriptionFormSchema,
@@ -42,7 +42,7 @@ function Harness({
       annualPrice: '10',
       trialDays: '0',
       selfService: false,
-      moduleKeys: new Set([REQUIRED_MODULE_KEY]),
+      moduleKeys: new Set(REQUIRED_MODULE_KEYS),
       consultingRoomsLimit: '1',
       doctorsLimit: '1',
       assistantsLimit: '0',

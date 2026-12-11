@@ -197,7 +197,8 @@ describe(
       expect(catalog.state.find(2)).toMatchObject({
         annualPrice: '48000.00',
         doctorsLimit: 5,
-        moduleKeys: ['patients', 'reports'],
+        // «Personal» is always included (030), so the saved plan has it too.
+        moduleKeys: ['patients', 'reports', 'staff'],
       });
     });
 

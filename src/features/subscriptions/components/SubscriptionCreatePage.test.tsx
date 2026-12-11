@@ -255,7 +255,7 @@ describe('SubscriptionCreatePage', { timeout: 30_000 }, () => {
         annual_price: '32000.50',
         trial_days: 0,
         self_service: true,
-        module_keys: ['patients'],
+        module_keys: ['patients', 'staff'],
         other_features: ['Hasta 3 consultorios', 'Agenda y pacientes'],
         consulting_rooms_limit: 3,
         doctors_limit: 4,
@@ -372,7 +372,7 @@ describe('SubscriptionCreatePage', { timeout: 30_000 }, () => {
       expect(body).toMatchObject({
         trial_days: 14,
         self_service: true,
-        module_keys: ['patients', 'reports'],
+        module_keys: ['patients', 'reports', 'staff'],
       });
     });
 

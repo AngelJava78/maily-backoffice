@@ -13,7 +13,7 @@ import { messages } from '@/shared/messages/es';
 import { ErrorState } from '@/shared/ui/ErrorState';
 
 import { resolveModuleSelection } from '../policy/clinicModuleSelection';
-import { REQUIRED_MODULE_KEY, type ClinicModule } from '../schemas/clinicModule';
+import { isRequiredModule, type ClinicModule } from '../schemas/clinicModule';
 import type { SubscriptionFormValues } from '../schemas/subscriptionForm';
 
 const text = messages.subscriptions.modules;
@@ -32,9 +32,9 @@ interface ModulesFieldProps {
 /**
  * The clinic modules a plan can include (021, FR-001 to FR-009), fed by the vigente catalog instead
  * of a fixed list: a controlled field that does not fetch anything itself (research D5, same pattern
- * as `RolesField` of `features/users`). «Pacientes» (`REQUIRED_MODULE_KEY`) is always checked and
- * disabled, forced by `resolveModuleSelection` even when the current selection does not have it; no
- * other dependency between modules applies any more (Clarifications).
+ * as `RolesField` of `features/users`). «Pacientes» and «Personal» (`REQUIRED_MODULE_KEYS`, 030) are
+ * always checked and disabled, forced by `resolveModuleSelection` even when the current selection does
+ * not have them; no other dependency between modules applies any more (Clarifications).
  */
 export function ModulesField({
   control,
@@ -76,7 +76,7 @@ export function ModulesField({
         </Typography>
         <Stack spacing={1} sx={{ mt: 2 }}>
           {modules.map((module) => {
-            const isRequired = module.key === REQUIRED_MODULE_KEY;
+            const isRequired = isRequiredModule(module.key);
             return (
               <FormControlLabel
                 key={module.key}
