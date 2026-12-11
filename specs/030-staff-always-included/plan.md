@@ -1,8 +1,8 @@
 # Implementation Plan: Todo plan incluye Personal
 
-**Branch**: `029-staff-always-included` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
+**Branch**: `030-staff-always-included` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/029-staff-always-included/spec.md`
+**Input**: Feature specification from `/specs/030-staff-always-included/spec.md`
 
 ## Summary
 
@@ -46,7 +46,7 @@ las dos con «Siempre incluido», y el alta empieza con las dos. La simulación 
 ### Documentation (this feature)
 
 ```text
-specs/029-staff-always-included/
+specs/030-staff-always-included/
 ├── spec.md
 ├── plan.md
 ├── research.md

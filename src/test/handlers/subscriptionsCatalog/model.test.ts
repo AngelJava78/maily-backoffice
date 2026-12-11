@@ -170,7 +170,7 @@ describe('createCatalogModel', () => {
       expect(created.selfService).toBe(false);
     });
 
-    it('always includes "patients" and "staff", whether or not they are sent in module_keys (029)', () => {
+    it('always includes "patients" and "staff", whether or not they are sent in module_keys (030)', () => {
       expect(
         modelWith().create({ name: 'A', monthly_price: '0', ...REQUIRED_CREATE_FIELDS }).moduleKeys,
       ).toEqual(['patients', 'staff']);

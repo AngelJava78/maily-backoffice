@@ -1,6 +1,6 @@
 # Feature Specification: Todo plan incluye Personal
 
-**Feature Branch**: `029-staff-always-included`
+**Feature Branch**: `030-staff-always-included`
 
 **Created**: 2026-12-11
 
@@ -63,4 +63,5 @@ Quien administra el catálogo crea o edita un plan y ve «Personal» marcado, de
 ## Assumptions
 
 - `staff` es un módulo activo de tipo Clínica en el catálogo de la API de usuarios.
+- El número 029 lo usa la spec `029-license-reviews` (PR #25, abierto desde el 2026-12-02); por eso esta es la 030.
 - La API de suscripciones 4.3.0 (spec 017) ya está en `main`; esta spec no depende de que esté desplegada para funcionar: solo deja de permitir desmarcar «Personal».

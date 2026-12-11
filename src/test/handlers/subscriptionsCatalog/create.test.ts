@@ -79,7 +79,7 @@ describe('POST /api/v1/subscriptions', () => {
     });
   });
 
-  it('always includes "patients" and "staff" in module_keys, whether or not they are sent (029)', async () => {
+  it('always includes "patients" and "staff" in module_keys, whether or not they are sent (030)', async () => {
     setup();
 
     expect(

@@ -280,7 +280,7 @@ describe('SubscriptionEditPage', { timeout: 30_000 }, () => {
       await user.click(save());
 
       await screen.findByText(/^Detalle 2:/);
-      // «Personal» is always included (029): Pro did not have it saved, so it is sent too.
+      // «Personal» is always included (030): Pro did not have it saved, so it is sent too.
       expect(catalog.requestsTo('PATCH', PATCHES)[0]?.body).toEqual({
         module_keys: ['patients', 'reports', 'staff'],
       });
@@ -506,7 +506,7 @@ describe('SubscriptionEditPage', { timeout: 30_000 }, () => {
       });
     });
 
-    it('shows Pacientes and Personal marked even when the subscription did not have them saved, and includes them on save (Assumptions, 029)', async () => {
+    it('shows Pacientes and Personal marked even when the subscription did not have them saved, and includes them on save (Assumptions, 030)', async () => {
       const catalog = start();
       catalog.addSubscription(
         catalogSubscription({ id: 41, name: 'Sin pacientes guardado', moduleKeys: ['reports'] }),

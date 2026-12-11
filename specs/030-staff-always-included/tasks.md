@@ -1,6 +1,6 @@
 # Tasks: Todo plan incluye Personal
 
-**Input**: Design documents from `/specs/029-staff-always-included/`
+**Input**: Design documents from `/specs/030-staff-always-included/`
 **Prerequisites**: plan.md, research.md, data-model.md, quickstart.md
 
 ## Phase 1: User Story 1 - «Personal» siempre marcado en el formulario del plan (Priority: P1) 🎯 MVP

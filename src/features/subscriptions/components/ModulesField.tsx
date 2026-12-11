@@ -32,7 +32,7 @@ interface ModulesFieldProps {
 /**
  * The clinic modules a plan can include (021, FR-001 to FR-009), fed by the vigente catalog instead
  * of a fixed list: a controlled field that does not fetch anything itself (research D5, same pattern
- * as `RolesField` of `features/users`). «Pacientes» and «Personal» (`REQUIRED_MODULE_KEYS`, 029) are
+ * as `RolesField` of `features/users`). «Pacientes» and «Personal» (`REQUIRED_MODULE_KEYS`, 030) are
  * always checked and disabled, forced by `resolveModuleSelection` even when the current selection does
  * not have them; no other dependency between modules applies any more (Clarifications).
  */

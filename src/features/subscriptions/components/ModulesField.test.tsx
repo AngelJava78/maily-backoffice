@@ -89,7 +89,7 @@ describe('ModulesField', () => {
     expect(screen.getAllByText(text.alwaysIncluded)).toHaveLength(2);
   });
 
-  it('shows "Personal" checked and disabled, with "Siempre incluido", even if it was not saved (029)', () => {
+  it('shows "Personal" checked and disabled, with "Siempre incluido", even if it was not saved (030)', () => {
     setup({ moduleKeys: new Set(['patients', 'scheduling']) });
 
     const staff = checkbox('Personal');
@@ -116,7 +116,7 @@ describe('ModulesField', () => {
   it('shows the counter "Marcados: N de M" with the real size of the catalog', () => {
     setup({ moduleKeys: new Set(['patients', 'scheduling']) });
 
-    // «Pacientes», «Agenda y citas» and «Personal», which is always included (029).
+    // «Pacientes», «Agenda y citas» and «Personal», which is always included (030).
     expect(screen.getByText(text.marked(3, 4))).toBeInTheDocument();
   });
 
