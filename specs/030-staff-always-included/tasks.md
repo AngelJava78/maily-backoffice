@@ -31,8 +31,13 @@
 
 ## Phase 2: Polish & Cross-Cutting Concerns
 
-- [ ] T007 Correr `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` y
+- [X] T007 Correr `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build` y
   `npm run size`
+
+  **Resultado (2026-12-11)**: tipos, lint y formato limpios; build y size 312.8 de 320 KB; las 798 pruebas de
+  suscripciones y las 195 del simulador pasan aquí. La suite completa local se vencía por tiempo (30 s) también en
+  pantallas que esta spec no toca, por corridas de vitest encimadas en la misma máquina; la revisión «quality» de
+  GitHub (`npm run test:coverage`, build, size y audit) pasó en el PR #27.
 - [ ] T008 Recorrido manual de [quickstart.md](quickstart.md) contra la API de suscripciones 4.3.0
 
 ## Dependencies & Execution Order
