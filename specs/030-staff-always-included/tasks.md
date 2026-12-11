@@ -38,7 +38,17 @@
   suscripciones y las 195 del simulador pasan aquí. La suite completa local se vencía por tiempo (30 s) también en
   pantallas que esta spec no toca, por corridas de vitest encimadas en la misma máquina; la revisión «quality» de
   GitHub (`npm run test:coverage`, build, size y audit) pasó en el PR #27.
-- [ ] T008 Recorrido manual de [quickstart.md](quickstart.md) contra la API de suscripciones 4.3.0
+- [X] T008 Recorrido manual de [quickstart.md](quickstart.md) contra la API de suscripciones 4.3.0
+
+  **Resultado (2026-12-11)**: los dos pasos pasan, con el Backoffice en 8082 desde `main` (46b45a0) y la API de
+  suscripciones 4.3.0 en 8001, con Ana Admin.
+  - Paso 1: en «Nueva suscripción», «Pacientes» y «Personal» salen marcados, deshabilitados y con «Siempre
+    incluido». No se guardó nada.
+  - Paso 2: en la edición de Luna, «Personal» está marcado y bloqueado, junto con sus otros 7 módulos. Al guardar
+    sin tocar nada, el Backoffice avisa «No había cambios que guardar.» y no envía ninguna escritura. Luego vuelve a
+    pedir Luna a la API (GET), y Luna sigue con Personal y con la misma «Última modificación» (26 nov 2026).
+  - Para volver a ver el plan se usó «Editar» y el detalle, no la recarga del navegador: recargar cierra la sesión,
+    porque el acceso se guarda solo en memoria.
 
 ## Dependencies & Execution Order
 
